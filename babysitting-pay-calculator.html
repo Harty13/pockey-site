@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Babysitting Pay Calculator: hours, rate and total</title>
+<meta name="description" content="Enter start time, end time and hourly rate to see what you are owed for babysitting, tutoring, yard work or any other side job.">
+<meta name="apple-itunes-app" content="app-id=1586378254">
+<link rel="canonical" href="https://harty13.github.io/pockey-site/babysitting-pay-calculator.html">
+<link rel="alternate" hreflang="de" href="https://harty13.github.io/pockey-site/babysitting-lohn-rechner.html">
+<link rel="alternate" hreflang="en" href="https://harty13.github.io/pockey-site/babysitting-pay-calculator.html">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --a:#c4527a; --b:#f7a072; --ink:#fff; --muted:rgba(255,255,255,.78); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif; color:var(--ink);
+         background:linear-gradient(135deg,var(--b),var(--a)); min-height:100vh; }
+  main { max-width:880px; margin:0 auto; padding:56px 24px 40px; }
+  header { display:flex; gap:20px; align-items:center; margin-bottom:28px; }
+  header img { width:84px; height:84px; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  h1 { font-size:clamp(34px,6vw,54px); line-height:1.05; letter-spacing:-.02em; }
+  .lead { font-size:clamp(19px,2.6vw,23px); color:var(--muted); max-width:640px; margin:10px 0 28px; }
+  .cta { display:inline-block; background:#000; color:#fff; text-decoration:none; padding:14px 22px; border-radius:14px; font-weight:600; }
+  .cta small { display:block; font-weight:400; font-size:12px; opacity:.8; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin:48px 0; }
+  .card { background:rgba(255,255,255,.14); border-radius:20px; padding:22px; backdrop-filter:blur(6px); }
+  .card .e { font-size:34px; } .card h3 { margin:6px 0 4px; font-size:19px; } .card p { color:var(--muted); font-size:16px; }
+  h2 { font-size:28px; margin:40px 0 12px; }
+  section p, section li { color:var(--muted); } section ul { padding-left:20px; }
+  a { color:#fff; }
+  footer { margin-top:56px; font-size:14px; color:var(--muted); }
+  form { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:16px; }
+  label { display:block; font-size:15px; font-weight:600; }
+  input { display:block; width:100%; margin-top:6px; padding:12px; font:inherit; color:#1b1b1f; background:#fff; border:0; border-radius:12px; min-height:48px; }
+  output { display:block; margin-top:22px; font-size:19px; } output strong { display:block; font-size:clamp(38px,8vw,56px); line-height:1.1; font-variant-numeric:tabular-nums; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; } th,td { text-align:right; padding:9px 6px; border-bottom:1px solid rgba(255,255,255,.25); } th:first-child,td:first-child { text-align:left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Babysitting pay calculator</h1>
+  <p class="lead">Enter when you started, when you finished and your hourly rate. Works for tutoring, yard work and other side jobs too, even past midnight.</p>
+  <div class="card">
+    <form id="f" onsubmit="return false">
+      <label>Start<input id="start" type="time" value="18:00"></label>
+      <label>End<input id="end" type="time" value="22:30"></label>
+      <label>Break (minutes)<input id="brk" type="number" inputmode="numeric" min="0" step="5" value="0"></label>
+      <label>Hourly rate<input id="rate" type="number" inputmode="decimal" min="0" step="0.5" value="12"></label>
+      <label>Extra (e.g. travel)<input id="extra" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
+    </form>
+    <output id="out" for="start end brk rate extra" aria-live="polite"></output>
+  </div>
+
+  <section>
+    <h2>How to work it out yourself</h2>
+    <ol style="padding-left:22px"><li>Turn the time into hours: divide the minutes by 60. 3 hours 45 minutes is 3.75 hours.</li><li>Multiply by the hourly rate: 3.75 × 12 = 45.</li><li>Add any extras, such as travel money.</li></ol>
+    <h2>Hourly rate table</h2>
+    <table>
+      <tr><th>Hourly rate</th><th>2 h</th><th>3 h</th><th>4 h</th><th>5 h</th></tr>
+      <tr><td>8</td><td>16</td><td>24</td><td>32</td><td>40</td></tr>
+      <tr><td>10</td><td>20</td><td>30</td><td>40</td><td>50</td></tr>
+      <tr><td>12</td><td>24</td><td>36</td><td>48</td><td>60</td></tr>
+      <tr><td>15</td><td>30</td><td>45</td><td>60</td><td>75</td></tr>
+      <tr><td>18</td><td>36</td><td>54</td><td>72</td><td>90</td></tr>
+      <tr><td>20</td><td>40</td><td>60</td><td>80</td><td>100</td></tr>
+      <tr><td>25</td><td>50</td><td>75</td><td>100</td><td>125</td></tr>
+    </table>
+    <h2>Never do the math again</h2>
+    <p style="margin-bottom:20px">With the free app Pockey you start a timer when you start working and see what you earn, live. Every job is saved and can be marked as paid.</p>
+    <a class="cta" href="https://apps.apple.com/app/id1586378254">Get it on the App Store<small>Free · iPhone</small></a>
+  </section>
+
+  <footer><a href="index.html">More about Pockey</a> · <a href="privacy.html">Privacy</a> · <a href="babysitting-lohn-rechner.html" hreflang="de">Deutsch</a></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id), out = $('out');
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const mins = id => { const [h, m] = $(id).value.split(':').map(Number); return h * 60 + m; };
+function calc() {
+  let work = mins('end') - mins('start');
+  if (work < 0) work += 1440;
+  work -= num('brk');
+  out.textContent = '';
+  if (!(work >= 0)) { out.textContent = 'Please check your entries. The break cannot be longer than the work.'; return; }
+  const total = work / 60 * num('rate') + num('extra');
+  const strong = document.createElement('strong');
+  strong.textContent = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  out.append('You earn', strong, '{h} h {m} min of work'.replace('{h}', Math.floor(work / 60)).replace('{m}', Math.round(work % 60)));
+}
+$('f').addEventListener('input', calc); calc();
+</script>
+</body>
+</html>
