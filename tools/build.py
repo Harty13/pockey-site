@@ -3,7 +3,7 @@
 import html, json, pathlib
 from homes import H
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BASE = 'https://harty13.github.io/pockey-site/'
+BASE = 'https://pockeyapp.com/'
 P = {
 'en': dict(slug='hourly-wage-timer.html', locale='en-US', cur='USD', r=15, home='index.html',
   title='Hourly Wage Timer: watch your earnings grow live', desc='Free online timer for babysitting, tutoring and side jobs. Enter your hourly rate, press start and see what you earn every second. No account.',
