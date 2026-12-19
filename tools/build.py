@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Builds the home pages, the web timer pages and the sitemap. Run: python3 tools/build.py"""
+import html, json, pathlib
+from homes import H
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BASE = 'https://harty13.github.io/pockey-site/'
+P = {
+'en': dict(slug='hourly-wage-timer.html', locale='en-US', cur='USD', r=15, home='index.html',
+  title='Hourly Wage Timer: watch your earnings grow live', desc='Free online timer for babysitting, tutoring and side jobs. Enter your hourly rate, press start and see what you earn every second. No account.',
+  h1='Hourly wage timer', lead='Enter your hourly rate, press start and see what you earn, second by second. Free, no account.',
+  job='Job', rate='Hourly rate', currency='Currency', minutes='Minutes', stopwatch='Stopwatch', timer='Timer', save='Save job', today='Today', goal='Savings goal', goalName='Saving for', goalAmount='Amount', jobs='My jobs', empty='Saved jobs appear here.',
+  js=dict(cats=['Babysitting','Tutoring','Gardening','Dog walking','Cleaning'], start='Start', pause='Pause', resume='Resume', reached='Goal reached 🎉', noGoal='Set a savings goal:', paid='Paid', unpaid='Not paid', **{'del':'Delete'}, delAsk='Delete this job?'),
+  appTitle='Take it with you on your iPhone', appText='The free app Pockey shows your running job on the Lock Screen and tells you when the timer ends.', appCta='Get it on the App Store',
+  q1='How are the earnings calculated?', a1='Working time in hours times your hourly rate. 2 hours 30 minutes at 15 per hour is 2.5 × 15 = 37.50.',
+  q2='Does it keep counting if I close the page?', a2='Yes. The start time is saved in your browser. Open the page again and the clock shows the right time and amount.',
+  q3='Where are my jobs stored?', a3='Only in this browser, on this device. Nothing is sent to us. If you clear your browser data, the jobs are gone.',
+  about='About Pockey', calc=('babysitting-pay-calculator.html','Babysitting pay calculator'), privacy='Privacy'),
+'de': dict(slug='stundenlohn-timer.html', locale='de-CH', cur='EUR', r=15, home='de.html',
+  title='Stundenlohn-Timer: Sieh live, was du verdienst', desc='Gratis Online-Timer für Babysitten, Nachhilfe und Nebenjobs. Stundenlohn eingeben, starten und jede Sekunde sehen, was du verdienst. Ohne Konto.',
+  h1='Stundenlohn-Timer', lead='Gib deinen Stundenlohn ein, drück auf Start und sieh jede Sekunde, was du verdienst. Gratis und ohne Konto.',
+  job='Job', rate='Stundenlohn', currency='Währung', minutes='Minuten', stopwatch='Stoppuhr', timer='Timer', save='Job speichern', today='Heute', goal='Sparziel', goalName='Ich spare für', goalAmount='Betrag', jobs='Meine Jobs', empty='Hier erscheinen deine gespeicherten Jobs.',
+  js=dict(cats=['Babysitten','Nachhilfe','Gartenarbeit','Hund ausführen','Putzen'], start='Start', pause='Pause', resume='Weiter', reached='Ziel erreicht 🎉', noGoal='Setz dir ein Sparziel:', paid='Bezahlt', unpaid='Nicht bezahlt', **{'del':'Löschen'}, delAsk='Diesen Job löschen?'),
+  appTitle='Nimm den Timer auf dem iPhone mit', appText='Die Gratis-App Pockey zeigt deinen laufenden Job auf dem Sperrbildschirm und meldet sich, wenn der Timer endet.', appCta='Im App Store laden',
+  q1='Wie wird der Verdienst berechnet?', a1='Arbeitszeit in Stunden mal Stundenlohn. 2 Stunden 30 Minuten zu 15 pro Stunde sind 2,5 × 15 = 37,50.',
+  q2='Zählt der Timer weiter, wenn ich die Seite schliesse?', a2='Ja. Die Startzeit ist in deinem Browser gespeichert. Öffne die Seite wieder, und Zeit und Betrag stimmen.',
+  q3='Wo sind meine Jobs gespeichert?', a3='Nur in diesem Browser auf diesem Gerät. Es wird nichts an uns gesendet. Wenn du die Browserdaten löschst, sind die Jobs weg.',
+  about='Über Pockey', calc=('babysitting-lohn-rechner.html','Babysitting-Lohn berechnen'), privacy='Datenschutz (Englisch)'),
+'fr': dict(slug='minuteur-tarif-horaire.html', locale='fr-FR', cur='EUR', r=12, home='fr.html',
+  title='Minuteur de tarif horaire : tes gains en direct', desc='Minuteur en ligne gratuit pour le babysitting, les cours et les petits jobs. Entre ton tarif horaire et vois tes gains chaque seconde. Sans compte.',
+  h1='Minuteur de tarif horaire', lead='Entre ton tarif horaire, appuie sur Démarrer et vois tes gains seconde par seconde. Gratuit, sans compte.',
+  job='Job', rate='Tarif horaire', currency='Devise', minutes='Minutes', stopwatch='Chronomètre', timer='Minuteur', save='Enregistrer', today='Aujourd’hui', goal='Objectif', goalName='J’économise pour', goalAmount='Montant', jobs='Mes jobs', empty='Tes jobs enregistrés s’affichent ici.',
+  js=dict(cats=['Babysitting','Cours particuliers','Jardinage','Promener un chien','Ménage'], start='Démarrer', pause='Pause', resume='Reprendre', reached='Objectif atteint 🎉', noGoal='Fixe-toi un objectif :', paid='Payé', unpaid='Pas payé', **{'del':'Supprimer'}, delAsk='Supprimer ce job ?'),
+  appTitle='Emporte-le sur ton iPhone', appText='L’app gratuite Pockey affiche ton job en cours sur l’écran verrouillé et te prévient quand le minuteur se termine.', appCta='Télécharger sur l’App Store',
+  q1='Comment les gains sont-ils calculés ?', a1='Le temps de travail en heures multiplié par le tarif horaire. 2 h 30 à 12 de l’heure : 2,5 × 12 = 30.',
+  q2='Le temps continue-t-il si je ferme la page ?', a2='Oui. L’heure de départ est enregistrée dans ton navigateur. Rouvre la page : le temps et le montant sont justes.',
+  q3='Où sont enregistrés mes jobs ?', a3='Seulement dans ce navigateur, sur cet appareil. Rien ne nous est envoyé. Si tu effaces les données du navigateur, les jobs disparaissent.',
+  about='À propos de Pockey', privacy='Confidentialité (anglais)'),
+'it': dict(slug='timer-paga-oraria.html', locale='it-IT', cur='EUR', r=10, home='it.html',
+  title='Timer paga oraria: guarda i tuoi guadagni in diretta', desc='Timer online gratuito per babysitter, ripetizioni e lavoretti. Inserisci la paga oraria e guarda quanto guadagni ogni secondo. Senza account.',
+  h1='Timer paga oraria', lead='Inserisci la tua paga oraria, premi Avvia e guarda quanto guadagni, secondo per secondo. Gratis, senza account.',
+  job='Lavoro', rate='Paga oraria', currency='Valuta', minutes='Minuti', stopwatch='Cronometro', timer='Timer', save='Salva lavoro', today='Oggi', goal='Obiettivo', goalName='Risparmio per', goalAmount='Importo', jobs='I miei lavori', empty='Qui compaiono i lavori salvati.',
+  js=dict(cats=['Babysitting','Ripetizioni','Giardinaggio','Dog sitting','Pulizie'], start='Avvia', pause='Pausa', resume='Riprendi', reached='Obiettivo raggiunto 🎉', noGoal='Scegli un obiettivo:', paid='Pagato', unpaid='Non pagato', **{'del':'Elimina'}, delAsk='Eliminare questo lavoro?'),
+  appTitle='Portalo con te su iPhone', appText='L’app gratuita Pockey mostra il lavoro in corso sulla schermata di blocco e ti avvisa quando il timer finisce.', appCta='Scarica dall’App Store',
+  q1='Come si calcola il guadagno?', a1='Tempo di lavoro in ore per la paga oraria. 2 ore e 30 minuti a 10 all’ora sono 2,5 × 10 = 25.',
+  q2='Il tempo continua se chiudo la pagina?', a2='Sì. L’ora di inizio è salvata nel browser. Riapri la pagina e tempo e importo sono corretti.',
+  q3='Dove sono salvati i miei lavori?', a3='Solo in questo browser, su questo dispositivo. Non ci viene inviato nulla. Se cancelli i dati del browser, i lavori spariscono.',
+  about='Informazioni su Pockey', privacy='Privacy (inglese)'),
+'es': dict(slug='temporizador-tarifa-por-hora.html', locale='es-ES', cur='EUR', r=10, home='es.html',
+  title='Temporizador de tarifa por hora: mira lo que ganas', desc='Temporizador online gratis para canguros, clases y trabajitos. Escribe tu tarifa por hora y mira lo que ganas cada segundo. Sin cuenta.',
+  h1='Temporizador de tarifa por hora', lead='Escribe tu tarifa por hora, pulsa Empezar y mira lo que ganas segundo a segundo. Gratis y sin cuenta.',
+  job='Trabajo', rate='Tarifa por hora', currency='Moneda', minutes='Minutos', stopwatch='Cronómetro', timer='Temporizador', save='Guardar trabajo', today='Hoy', goal='Meta de ahorro', goalName='Ahorro para', goalAmount='Importe', jobs='Mis trabajos', empty='Aquí aparecen tus trabajos guardados.',
+  js=dict(cats=['Canguro','Clases particulares','Jardinería','Pasear perros','Limpieza'], start='Empezar', pause='Pausa', resume='Seguir', reached='Meta alcanzada 🎉', noGoal='Ponte una meta de ahorro:', paid='Pagado', unpaid='No pagado', **{'del':'Borrar'}, delAsk='¿Borrar este trabajo?'),
+  appTitle='Llévalo en tu iPhone', appText='La app gratuita Pockey muestra tu trabajo en curso en la pantalla bloqueada y te avisa cuando termina el temporizador.', appCta='Descargar en el App Store',
+  q1='¿Cómo se calcula lo que gano?', a1='Horas trabajadas por tarifa. 2 horas y 30 minutos a 10 por hora son 2,5 × 10 = 25.',
+  q2='¿Sigue contando si cierro la página?', a2='Sí. La hora de inicio se guarda en tu navegador. Vuelve a abrir la página y el tiempo y el importe serán correctos.',
+  q3='¿Dónde se guardan mis trabajos?', a3='Solo en este navegador y en este dispositivo. No se nos envía nada. Si borras los datos del navegador, los trabajos desaparecen.',
+  about='Sobre Pockey', privacy='Privacidad (inglés)'),
+'nl': dict(slug='uurloon-timer.html', locale='nl-NL', cur='EUR', r=8, home='nl.html',
+  title='Uurloon-timer: zie live wat je verdient', desc='Gratis online timer voor oppassen, bijles en bijbaantjes. Vul je uurloon in en zie elke seconde wat je verdient. Zonder account.',
+  h1='Uurloon-timer', lead='Vul je uurloon in, druk op Start en zie elke seconde wat je verdient. Gratis en zonder account.',
+  job='Klus', rate='Uurloon', currency='Valuta', minutes='Minuten', stopwatch='Stopwatch', timer='Timer', save='Klus opslaan', today='Vandaag', goal='Spaardoel', goalName='Ik spaar voor', goalAmount='Bedrag', jobs='Mijn klussen', empty='Hier verschijnen je opgeslagen klussen.',
+  js=dict(cats=['Oppassen','Bijles','Tuinieren','Hond uitlaten','Schoonmaken'], start='Start', pause='Pauze', resume='Verder', reached='Doel bereikt 🎉', noGoal='Stel een spaardoel in:', paid='Betaald', unpaid='Niet betaald', **{'del':'Wissen'}, delAsk='Deze klus wissen?'),
+  appTitle='Neem hem mee op je iPhone', appText='De gratis app Pockey toont je lopende klus op het toegangsscherm en laat weten wanneer de timer afloopt.', appCta='Download in de App Store',
+  q1='Hoe worden de verdiensten berekend?', a1='Werktijd in uren keer je uurloon. 2 uur en 30 minuten voor 8 per uur is 2,5 × 8 = 20.',
+  q2='Telt de timer door als ik de pagina sluit?', a2='Ja. De starttijd is opgeslagen in je browser. Open de pagina opnieuw en tijd en bedrag kloppen.',
+  q3='Waar worden mijn klussen bewaard?', a3='Alleen in deze browser op dit apparaat. Er wordt niets naar ons gestuurd. Wis je de browsergegevens, dan zijn de klussen weg.',
+  about='Over Pockey', privacy='Privacy (Engels)'),
+'pt-BR': dict(slug='timer-valor-por-hora.html', locale='pt-BR', cur='BRL', r=25, home='pt.html',
+  title='Timer de valor por hora: veja seus ganhos ao vivo', desc='Timer online grátis para babás, aulas e bicos. Digite seu valor por hora e veja quanto você ganha a cada segundo. Sem conta.',
+  h1='Timer de valor por hora', lead='Digite seu valor por hora, toque em Iniciar e veja quanto você ganha, segundo a segundo. Grátis e sem conta.',
+  job='Trabalho', rate='Valor por hora', currency='Moeda', minutes='Minutos', stopwatch='Cronômetro', timer='Timer', save='Salvar trabalho', today='Hoje', goal='Meta', goalName='Economizo para', goalAmount='Valor', jobs='Meus trabalhos', empty='Seus trabalhos salvos aparecem aqui.',
+  js=dict(cats=['Babá','Aulas particulares','Jardinagem','Passear com cães','Limpeza'], start='Iniciar', pause='Pausar', resume='Continuar', reached='Meta alcançada 🎉', noGoal='Defina uma meta:', paid='Pago', unpaid='Não pago', **{'del':'Apagar'}, delAsk='Apagar este trabalho?'),
+  appTitle='Leve no seu iPhone', appText='O app grátis Pockey mostra seu trabalho em andamento na tela bloqueada e avisa quando o timer termina.', appCta='Baixar na App Store',
+  q1='Como os ganhos são calculados?', a1='Tempo de trabalho em horas vezes o valor por hora. 2 horas e 30 minutos a 25 por hora são 2,5 × 25 = 62,50.',
+  q2='O tempo continua se eu fechar a página?', a2='Sim. A hora de início fica salva no navegador. Abra a página de novo e o tempo e o valor estarão certos.',
+  q3='Onde meus trabalhos ficam salvos?', a3='Só neste navegador, neste aparelho. Nada é enviado para nós. Se você limpar os dados do navegador, os trabalhos somem.',
+  about='Sobre o Pockey', privacy='Privacidade (inglês)'),
+}
+NAMES = {'en':'English','de':'Deutsch','fr':'Français','it':'Italiano','es':'Español','nl':'Nederlands','pt-BR':'Português'}
+
+def alternates(files):
+    rows = [f'<link rel="alternate" hreflang="{l}" href="{BASE}{"" if f == "index.html" else f}">' for l, f in files.items()]
+    return '\n'.join(rows + [rows[0].replace('hreflang="en"', 'hreflang="x-default"')])
+
+def languages(files, current):
+    return ' · '.join(f'<a href="{f}" hreflang="{l}" lang="{l}">{NAMES[l]}</a>' for l, f in files.items() if l != current)
+
+def render(name, values, out):
+    t = (ROOT / 'tools' / name).read_text()
+    for k, v in values.items(): t = t.replace('{{' + k + '}}', v)
+    assert '{{' not in t, (out, t[t.index('{{'):][:40])
+    (ROOT / out).write_text(t)
+
+def build_timers():
+    files = {l: p['slug'] for l, p in P.items()}
+    for l, p in P.items():
+        js = dict(p['js'], locale=p['locale'], cur=p['cur'], rate=p['r'], goal=p['goal'], title=p['title'])
+        ld = {'@context':'https://schema.org','@type':'WebApplication','name':p['h1'],'url':BASE+p['slug'],'description':p['desc'],'inLanguage':l,'applicationCategory':'UtilitiesApplication','operatingSystem':'Any','offers':{'@type':'Offer','price':'0','priceCurrency':p['cur']}}
+        links = [f'<a href="{p["home"]}">{p["about"]}</a>'] + ([f'<a href="{p["calc"][0]}">{p["calc"][1]}</a>'] if 'calc' in p else []) + [f'<a href="privacy.html">{p["privacy"]}</a>']
+        v = {k: html.escape(x) for k, x in p.items() if isinstance(x, str)}
+        v.update(lang=l, base=BASE, alternates=alternates(files), jsonld=json.dumps(ld, ensure_ascii=False), js=json.dumps(js, ensure_ascii=False), footer=' · '.join(links) + '<br>' + languages(files, l))
+        render('timer.template.html', v, p['slug'])
+
+def build_homes():
+    files = {l: p['home'] for l, p in P.items()}
+    block = lambda rows: '\n'.join(f'<div><h3>{html.escape(a)}</h3><p>{html.escape(b)}</p></div>' for a, b in rows)
+    for l, h in H.items():
+        p = P[l]
+        ld = {'@context':'https://schema.org','@type':'MobileApplication','name':'Pockey','operatingSystem':'iOS','applicationCategory':'UtilitiesApplication','description':h['desc'],'image':BASE+'icon.png','url':'https://apps.apple.com/app/id1586378254','offers':{'@type':'Offer','price':'0','priceCurrency':p['cur']}}
+        links = [(p['slug'], p['h1'])] + ([p['calc']] if 'calc' in p else []) + [('privacy.html', p['privacy'])]
+        v = {k: html.escape(x) for k, x in h.items() if isinstance(x, str)}
+        v.update(lang=l, base=BASE, canonical=BASE + ('' if p['home'] == 'index.html' else p['home']), alternates=alternates(files), jsonld=json.dumps(ld, ensure_ascii=False), timer=p['slug'],
+                 features=block(h['features']), pro=block(h['pro']), faq=block(h['faq']),
+                 footer=' · '.join(f'<a href="{a}">{html.escape(b)}</a>' for a, b in links) + '<br>' + languages(files, l) + '<br>© Erik Schnell')
+        render('home.template.html', v, p['home'])
+
+def build_sitemap():
+    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [p['calc'][0] for p in P.values() if 'calc' in p]
+    rows = ''.join(f'  <url><loc>{BASE}{"" if f == "index.html" else f}</loc></url>\n' for f in pages)
+    (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n')
+
+if __name__ == '__main__':
+    build_timers(); build_homes(); build_sitemap()
+    print('ok')

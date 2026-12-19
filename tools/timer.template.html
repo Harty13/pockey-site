@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta name="apple-itunes-app" content="app-id=1586378254">
+<meta name="theme-color" content="#c4527a">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{desc}}">
+<meta property="og:image" content="{{base}}icon.png">
+<link rel="canonical" href="{{base}}{{slug}}">
+{{alternates}}
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<script type="application/ld+json">{{jsonld}}</script>
+<style>
+  :root { --a:#b3426c; --b:#d9784d; --card:rgba(0,0,0,.28); --line:rgba(255,255,255,.28); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#fff; background:linear-gradient(200deg,var(--a),var(--b)); min-height:100vh; }
+  html { background:var(--b); }
+  main { max-width:960px; margin:0 auto; padding:28px 20px 40px; }
+  h1 { font-size:clamp(28px,5vw,42px); line-height:1.1; letter-spacing:-.02em; text-wrap:balance; }
+  h2 { font-size:22px; margin-bottom:10px; text-wrap:balance; }
+  .lead { font-size:18px; margin:8px 0 22px; max-width:640px; }
+  .tool { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; }
+  @media (max-width:760px) { .tool { grid-template-columns:minmax(0,1fr); } }
+  .card { background:var(--card); border-radius:20px; padding:20px; }
+  .side { display:grid; gap:16px; }
+  .fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  label { display:block; font-size:15px; font-weight:600; min-width:0; }
+  input,select { display:block; width:100%; margin-top:5px; padding:10px 12px; font:inherit; font-size:17px; color:#fff; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.5); border-radius:12px; min-height:48px; color-scheme:dark; }
+  option { color:#fff; background:#5a2a3a; }
+  button { font:inherit; font-weight:600; color:#fff; background:rgba(255,255,255,.2); border:0; border-radius:12px; padding:10px 16px; min-height:44px; cursor:pointer; }
+  button:hover { background:rgba(255,255,255,.3); }
+  button[aria-pressed=true], .primary { background:#fff; color:#1b1b1f; } .primary:hover { background:#f3e9ee; }
+  button:disabled { opacity:.45; cursor:default; }
+  :focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  .wide { grid-column:1/-1; }
+  .modes { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:rgba(0,0,0,.25); border-radius:14px; }
+  .modes button { background:none; border-radius:10px; min-height:40px; } .modes button[aria-pressed=true] { background:#fff; color:#1b1b1f; } .modes button:disabled { opacity:1; } .modes button:disabled[aria-pressed=false] { opacity:.6; }
+  .money { font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:clamp(52px,13vw,84px); font-weight:700; line-height:1.1; margin-top:26px; font-variant-numeric:tabular-nums; text-align:center; overflow-wrap:anywhere; }
+  .time { font-size:28px; font-weight:600; font-variant-numeric:tabular-nums; text-align:center; margin-bottom:22px; }
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .actions button { min-height:58px; line-height:1.2; border-radius:16px; } .timer .fields { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+  .row { display:flex; justify-content:space-between; gap:12px; align-items:baseline; }
+  .big { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  progress { display:block; appearance:none; width:100%; height:8px; border:0; border-radius:4px; overflow:hidden; background:rgba(255,255,255,.25); margin:10px 0 16px; }
+  progress::-webkit-progress-bar { background:rgba(255,255,255,.25); } progress::-webkit-progress-value { background:#fff; } progress::-moz-progress-bar { background:#fff; }
+  ul.jobs { list-style:none; } ul.jobs li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:12px 0; border-top:1px solid var(--line); }
+  ul.jobs small { display:block; font-size:14px; } ul.jobs .acts { grid-column:1/-1; display:flex; gap:8px; } ul.jobs button { font-size:14px; padding:6px 12px; min-height:36px; }
+  .app { display:flex; gap:20px; align-items:center; margin:24px 0; flex-wrap:wrap; } .app img { width:76px; height:76px; border-radius:18px; } .app div { flex:1 1 300px; }
+  .cta { display:inline-block; background:#000; color:#fff; text-decoration:none; padding:14px 22px; border-radius:14px; font-weight:600; }
+  section.text { max-width:680px; margin-top:36px; } section.text p { margin-bottom:22px; }
+  a { color:#fff; } footer { margin-top:40px; font-size:14px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{h1}}</h1>
+  <p class="lead">{{lead}}</p>
+  <div class="tool">
+    <div class="card timer">
+      <div class="modes"><button id="mWatch" type="button">{{stopwatch}}</button><button id="mTimer" type="button">{{timer}}</button></div>
+      <div class="money" id="money"></div>
+      <div class="time" id="time" role="timer"></div>
+      <div class="actions"><button id="go" class="primary" type="button"></button><button id="save" type="button">{{save}}</button></div>
+      <div class="fields">
+        <label class="wide" id="minsBox">{{minutes}}<input id="mins" type="number" inputmode="numeric" min="1" max="1440" step="5"></label>
+        <label class="wide">{{job}}<input id="cat" list="cats" maxlength="40"><datalist id="cats"></datalist></label>
+        <label>{{rate}}<input id="rate" type="number" inputmode="decimal" min="0" max="9999" step="0.5"></label>
+        <label>{{currency}}<select id="cur"></select></label>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <div class="row"><h2>{{today}}</h2><span class="big" id="today"></span></div>
+        <div class="row"><span id="goalText"></span><span id="goalSum"></span></div>
+        <progress id="bar" max="1" value="0" aria-label="{{goal}}"></progress>
+        <div class="fields">
+          <label>{{goalName}}<input id="gName" maxlength="40"></label>
+          <label>{{goalAmount}}<input id="gAmt" type="number" inputmode="decimal" min="0" step="1"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>{{jobs}}</h2>
+        <p id="empty">{{empty}}</p>
+        <ul class="jobs" id="list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card app">
+    <img src="icon.png" alt="">
+    <div><h2>{{appTitle}}</h2><p>{{appText}}</p></div>
+    <a class="cta" href="https://apps.apple.com/app/id1586378254">{{appCta}}</a>
+  </div>
+
+  <section class="text">
+    <h2>{{q1}}</h2><p>{{a1}}</p>
+    <h2>{{q2}}</h2><p>{{a2}}</p>
+    <h2>{{q3}}</h2><p>{{a3}}</p>
+  </section>
+  <footer>{{footer}}</footer>
+</main>
+<script>
+const T = {{js}};
+const $ = id => document.getElementById(id), KEY = 'pockey-web';
+const region = (navigator.language.split('-')[1] || '').toUpperCase();
+const byRegion = { CH:'CHF', LI:'CHF', US:'USD', GB:'GBP', BR:'BRL', CA:'CAD', AU:'AUD' };
+const S = Object.assign({ cat: T.cats[0], rate: T.rate, cur: byRegion[region] || T.cur, mode: 'watch', mins: 60, start: null, acc: 0, jobs: [], gName: '', gAmt: 0, gSince: 0 }, read());
+function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+// Another tab may have saved something in the meantime.
+addEventListener('storage', e => { if (e.key === KEY) { Object.assign(S, read()); fill(); draw(); } });
+
+const money = (v, c = S.cur) => new Intl.NumberFormat(T.locale, { style: 'currency', currency: c }).format(v);
+const raw = () => S.acc + (S.start ? Math.max(0, (Date.now() - S.start) / 1000) : 0);
+const elapsed = () => S.mode === 'timer' ? Math.min(raw(), S.mins * 60) : raw();
+const busy = () => S.start !== null || S.acc > 0;
+const earned = j => j.sec / 3600 * j.rate;
+const clock = s => [s / 3600, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
+
+function saveJob(end = Date.now()) {
+  const sec = elapsed();
+  if (sec >= 1) S.jobs.unshift({ id: Date.now(), t: end, cat: S.cat, sec, rate: S.rate, cur: S.cur, paid: false });
+  S.start = null; S.acc = 0;
+  store(); list(); draw();
+}
+function draw() {
+  // A timer that ran out, also while the page was closed, is saved with the time it ended.
+  if (S.mode === 'timer' && S.start && raw() >= S.mins * 60) return saveJob(S.start + (S.mins * 60 - S.acc) * 1000);
+  const sec = elapsed(), now = sec / 3600 * S.rate, day = new Date().toDateString();
+  const sum = f => S.jobs.filter(j => j.cur === S.cur && f(j)).reduce((a, j) => a + earned(j), now);
+  $('money').textContent = money(now);
+  $('time').textContent = clock(S.mode === 'timer' ? Math.ceil(S.mins * 60 - sec) : sec);
+  $('go').textContent = S.start ? T.pause : S.acc ? T.resume : T.start;
+  $('save').disabled = !busy();
+  $('today').textContent = money(sum(j => new Date(j.t).toDateString() === day));
+  const saved = sum(j => j.t >= S.gSince), has = S.gAmt > 0;
+  $('goalText').textContent = has ? (saved >= S.gAmt ? T.reached : S.gName || T.goal) : T.noGoal;
+  $('goalSum').textContent = has ? money(saved) + ' / ' + money(S.gAmt) : '';
+  $('bar').hidden = !has; if (has) $('bar').value = Math.min(1, saved / S.gAmt);
+  for (const id of ['mWatch', 'mTimer', 'mins']) $(id).disabled = busy();
+  $('mWatch').setAttribute('aria-pressed', S.mode === 'watch'); $('mTimer').setAttribute('aria-pressed', S.mode === 'timer');
+  $('minsBox').hidden = S.mode !== 'timer';
+  document.title = S.start ? money(now) + ' · Pockey' : T.title;
+}
+function list() {
+  $('empty').hidden = S.jobs.length > 0;
+  $('list').replaceChildren(...S.jobs.map(j => {
+    const li = document.createElement('li'), a = document.createElement('div'), b = document.createElement('strong'), d = document.createElement('small'), m = document.createElement('strong'), acts = document.createElement('div');
+    b.textContent = j.cat;
+    d.textContent = new Date(j.t).toLocaleDateString(T.locale, { day: 'numeric', month: 'short' }) + ' · ' + clock(j.sec) + ' · ' + money(j.rate, j.cur) + '/h';
+    a.append(b, d); m.textContent = money(earned(j), j.cur); acts.className = 'acts';
+    const p = document.createElement('button'), x = document.createElement('button');
+    p.type = x.type = 'button';
+    p.textContent = j.paid ? T.paid : T.unpaid; p.setAttribute('aria-pressed', j.paid);
+    p.onclick = () => { j.paid = !j.paid; store(); list(); };
+    x.textContent = T.del; x.onclick = () => { if (confirm(T.delAsk)) { S.jobs = S.jobs.filter(k => k.id !== j.id); store(); list(); draw(); } };
+    acts.append(p, x); li.append(a, m, acts); return li;
+  }));
+}
+function fill() {
+  $('cat').value = S.cat; $('rate').value = S.rate; $('cur').value = S.cur; $('mins').value = S.mins; $('gName').value = S.gName; $('gAmt').value = S.gAmt || ''; list();
+}
+const on = (id, f, ev = 'input') => $(id).addEventListener(ev, () => { f($(id).value); store(); draw(); });
+T.cats.forEach(c => $('cats').append(new Option(c, c)));
+['EUR', 'CHF', 'USD', 'GBP', 'BRL', 'CAD', 'AUD'].forEach(c => $('cur').append(new Option(c, c)));
+on('cat', v => S.cat = v.trim() || T.cats[0]);
+on('rate', v => S.rate = Math.min(9999, Math.max(0, parseFloat(v) || 0)));
+on('cur', v => S.cur = v, 'change');
+on('mins', v => S.mins = Math.min(1440, Math.max(1, parseFloat(v) || 1)));
+on('gName', v => S.gName = v.trim());
+on('gAmt', v => { const n = Math.max(0, parseFloat(v) || 0); if (!S.gAmt && n) S.gSince = Date.now(); S.gAmt = n; });
+on('mWatch', () => S.mode = 'watch', 'click'); on('mTimer', () => S.mode = 'timer', 'click');
+on('go', () => { if (S.start) { S.acc = elapsed(); S.start = null; } else S.start = Date.now(); }, 'click');
+$('save').addEventListener('click', () => saveJob());
+fill(); draw(); setInterval(() => { if (S.start) draw(); }, 200);
+addEventListener('visibilitychange', () => draw());
+</script>
+</body>
+</html>

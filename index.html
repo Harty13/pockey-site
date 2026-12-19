@@ -3,68 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pockey – Pocket Money Timer for babysitting, tutoring & side jobs</title>
-<meta name="description" content="Pockey tracks the time you work and the money you earn: babysitting, tutoring, gardening, chores. Set a savings goal and watch it grow. Free on the App Store.">
+<title>Pockey: pocket money timer for babysitting and side jobs</title>
+<meta name="description" content="Pockey counts your time and your money while you work: babysitting, tutoring, gardening, chores. Set a savings goal and watch it fill up. Free for iPhone.">
 <meta name="apple-itunes-app" content="app-id=1586378254">
-<meta property="og:title" content="Pockey – Pocket Money Timer">
-<meta property="og:description" content="Track your side jobs, see what you earned, save for your goal.">
+<meta name="theme-color" content="#b3426c">
+<meta property="og:title" content="Pockey: pocket money timer for babysitting and side jobs">
+<meta property="og:description" content="Pockey counts your time and your money while you work: babysitting, tutoring, gardening, chores. Set a savings goal and watch it fill up. Free for iPhone.">
 <meta property="og:image" content="https://harty13.github.io/pockey-site/icon.png">
+<link rel="canonical" href="https://harty13.github.io/pockey-site/">
 <link rel="alternate" hreflang="en" href="https://harty13.github.io/pockey-site/">
 <link rel="alternate" hreflang="de" href="https://harty13.github.io/pockey-site/de.html">
+<link rel="alternate" hreflang="fr" href="https://harty13.github.io/pockey-site/fr.html">
+<link rel="alternate" hreflang="it" href="https://harty13.github.io/pockey-site/it.html">
+<link rel="alternate" hreflang="es" href="https://harty13.github.io/pockey-site/es.html">
+<link rel="alternate" hreflang="nl" href="https://harty13.github.io/pockey-site/nl.html">
+<link rel="alternate" hreflang="pt-BR" href="https://harty13.github.io/pockey-site/pt.html">
+<link rel="alternate" hreflang="x-default" href="https://harty13.github.io/pockey-site/">
 <link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Pockey", "operatingSystem": "iOS", "applicationCategory": "UtilitiesApplication", "description": "Pockey counts your time and your money while you work: babysitting, tutoring, gardening, chores. Set a savings goal and watch it fill up. Free for iPhone.", "image": "https://harty13.github.io/pockey-site/icon.png", "url": "https://apps.apple.com/app/id1586378254", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <style>
-  :root { --a:#c4527a; --b:#f7a072; --ink:#fff; --muted:rgba(255,255,255,.78); }
+  :root { --a:#b3426c; --b:#d9784d; --ink:#2a151c; --soft:#6b4f58; --paper:#fff8f4; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif; color:var(--ink);
-         background:linear-gradient(135deg,var(--b),var(--a)); min-height:100vh; }
-  main { max-width:880px; margin:0 auto; padding:56px 24px 40px; }
-  header { display:flex; gap:20px; align-items:center; margin-bottom:28px; }
-  header img { width:84px; height:84px; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
-  h1 { font-size:clamp(34px,6vw,54px); line-height:1.05; letter-spacing:-.02em; }
-  .lead { font-size:clamp(19px,2.6vw,23px); color:var(--muted); max-width:640px; margin:10px 0 28px; }
-  .cta { display:inline-block; background:#000; color:#fff; text-decoration:none; padding:14px 22px; border-radius:14px; font-weight:600; }
-  .cta small { display:block; font-weight:400; font-size:12px; opacity:.8; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin:48px 0; }
-  .card { background:rgba(255,255,255,.14); border-radius:20px; padding:22px; backdrop-filter:blur(6px); }
-  .card .e { font-size:34px; } .card h3 { margin:6px 0 4px; font-size:19px; } .card p { color:var(--muted); font-size:16px; }
-  h2 { font-size:28px; margin:40px 0 12px; }
-  section p, section li { color:var(--muted); } section ul { padding-left:20px; }
-  a { color:#fff; }
-  footer { margin-top:56px; font-size:14px; color:var(--muted); }
+  body { font:18px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--paper); }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
+  .hero { color:#fff; background:linear-gradient(200deg,var(--a),var(--b)); overflow:hidden; }
+  .hero .wrap { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:48px; align-items:center; padding-top:56px; }
+  .brand { display:flex; gap:14px; align-items:center; font-weight:700; font-size:22px; margin-bottom:28px; } .brand img { width:56px; height:56px; border-radius:13px; }
+  h1 { font-size:clamp(36px,5.6vw,60px); line-height:1.05; letter-spacing:-.025em; text-wrap:balance; }
+  h2 { font-size:clamp(28px,4vw,40px); line-height:1.12; letter-spacing:-.02em; text-wrap:balance; margin-bottom:14px; }
+  h3 { font-size:19px; line-height:1.3; margin-bottom:4px; }
+  .lead { font-size:clamp(18px,2.2vw,21px); margin:18px 0 28px; max-width:34em; }
+  .ctas { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; padding-bottom:56px; }
+  .cta { display:inline-block; background:#000; color:#fff; text-decoration:none; padding:15px 24px; border-radius:14px; font-weight:600; } .cta:hover { background:#222; }
+  .hero a:not(.cta) { color:#fff; font-weight:600; }
+  :focus-visible { outline:3px solid currentColor; outline-offset:4px; }
+  .phone { display:block; width:100%; max-width:310px; height:auto; border-radius:44px; border:9px solid #1c0f14; background:#1c0f14; box-shadow:0 24px 60px rgba(60,10,30,.35); }
+  .hero .phone { margin:0 auto -90px; }
+  .split { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:56px; align-items:center; padding-top:88px; padding-bottom:88px; }
+  .split .phone { margin:0 auto; }
+  .soft,.list p,.faq p { color:var(--soft); }
+  .list { display:grid; gap:20px; margin-top:26px; }
+  .pro { background:#fdeadf; } .pro .wrap { padding-top:72px; padding-bottom:72px; }
+  .pro .list { grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:26px 40px; }
+  .faq { max-width:760px; margin:0 auto; padding:72px 24px; display:grid; gap:26px; } .faq h2 { margin:0; } .faq a { color:#9b2f59; }
+  footer { border-top:1px solid #ecd9d0; } footer .wrap { padding-top:28px; padding-bottom:40px; font-size:15px; color:var(--soft); line-height:2; } footer a { color:var(--soft); }
+  @media (max-width:760px) { .hero .wrap,.split { grid-template-columns:minmax(0,1fr); } .hero .wrap { gap:0; padding-top:32px; } .ctas { padding-bottom:40px; } .phone { max-width:250px; border-radius:38px; } .split { padding-top:64px; padding-bottom:64px; gap:36px; } .split .phone { order:2; } }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <img src="icon.png" alt="Pockey app icon">
-    <div><h1>Pockey</h1><div style="color:var(--muted)">Pocket Money Timer</div></div>
-  </header>
-  <p class="lead">Babysitting, tutoring, gardening, helping out at home: start the timer when you start working and Pockey shows what you have earned, live. Save it, mark it as paid, and watch your savings goal fill up.</p>
-  <a class="cta" href="https://apps.apple.com/app/id1586378254">Download on the App Store<small>Free · iPhone · 7 languages</small></a>
-
-  <div class="grid">
-    <div class="card"><div class="e">⏱</div><h3>Timer &amp; stopwatch</h3><p>Count down a fixed job or run the stopwatch. Your earnings tick up every second.</p></div>
-    <div class="card"><div class="e">💸</div><h3>Today at a glance</h3><p>See what you earned today, in total and per job.</p></div>
-    <div class="card"><div class="e">🎯</div><h3>Savings goals</h3><p>Saving for a bike or a new game? Set a goal and see how close you are.</p></div>
-    <div class="card"><div class="e">🧾</div><h3>Paid or not paid</h3><p>Every job is saved in your log. Mark it as paid once you get your money.</p></div>
-    <div class="card"><div class="e">📤</div><h3>Export (Pro)</h3><p>Export your work log as a spreadsheet, for example to bill the families you babysit for.</p></div>
-    <div class="card"><div class="e">👧</div><h3>A profile for every child (Pro)</h3><p>Each person has their own jobs, hourly rate and savings goal.</p></div>
-    <div class="card"><div class="e">📱</div><h3>On your Lock Screen</h3><p>The running timer shows on the Lock Screen and in the Dynamic Island. Pro adds a widget.</p></div>
-    <div class="card"><div class="e">🌍</div><h3>Seven languages</h3><p>English, Dutch, French, German, Italian, Portuguese and Spanish.</p></div>
-    <div class="card"><div class="e">🔒</div><h3>Private</h3><p>No account, no ads, no tracking. Your data stays on your iPhone.</p></div>
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="brand"><img src="icon.png" alt="">Pockey</div>
+    <h1>See what you earn while you work</h1>
+    <p class="lead">Babysitting, tutoring, gardening or helping at home: start the timer and Pockey counts your money, second by second.</p>
+    <div class="ctas"><a class="cta" href="https://apps.apple.com/app/id1586378254">Download on the App Store</a><a href="hourly-wage-timer.html">Or try it in your browser</a></div>
   </div>
-
-  <section id="contact">
-    <h2>Support &amp; feedback</h2>
-    <p>Found a bug or have an idea? Write to <a href="mailto:pockeyapp@gmail.com">pockeyapp@gmail.com</a>.</p>
-    <p>Bought Pro before? Open Settings, tap a locked item and choose “Restore purchase”.</p>
-    <p>Does Pockey pay out money? No. Pockey only calculates what you earn. The money comes from the people you work for.</p>
+  <img class="phone" src="img/en-main.jpg" width="600" height="1304" alt="Pockey showing a running babysitting job and the money earned so far">
+</div></header>
+<main>
+  <section class="wrap split">
+    <img class="phone" src="img/en-jobs.jpg" width="600" height="1304" loading="lazy" alt="Pockey’s list of saved jobs, marked as paid or not paid">
+    <div>
+      <h2>Every job saved, paid or not</h2>
+      <div class="list"><div><h3>Today at a glance</h3><p>What you earned today, in total and per job.</p></div>
+<div><h3>A goal to work for</h3><p>Pick something you want. Every job fills the bar a little more.</p></div>
+<div><h3>Who still owes you?</h3><p>Mark each job as paid once you have your money.</p></div>
+<div><h3>On your Lock Screen</h3><p>The running job stays visible there and in the Dynamic Island.</p></div></div>
+    </div>
   </section>
-
-  <footer>
-    <a href="babysitting-pay-calculator.html">Babysitting pay calculator</a> · 
-    <a href="privacy.html">Privacy policy</a> · © Erik Schnell · <a href="de.html">Deutsch</a>
-  </footer>
+  <section class="pro"><div class="wrap">
+    <h2>Pockey Pro</h2><p class="soft">One purchase, no subscription.</p>
+    <div class="list"><div><h3>A profile for every child</h3><p>Each with their own jobs, hourly rate and goal.</p></div>
+<div><h3>Widget</h3><p>Today’s earnings and your goal on the Home Screen.</p></div>
+<div><h3>Your own categories</h3><p>Add the jobs you really do.</p></div>
+<div><h3>Export</h3><p>Your work log as a spreadsheet, for example to bill families.</p></div>
+<div><h3>Currency and colors</h3><p>Switch the currency and unlock all color themes.</p></div></div>
+  </div></section>
+  <section class="faq" id="contact">
+    <h2>Questions</h2>
+    <div><h3>Does Pockey pay out money?</h3><p>No. Pockey only calculates what you earn. The money comes from the people you work for.</p></div>
+<div><h3>What happens to my data?</h3><p>Your jobs stay on your iPhone. No account, no ads, no tracking.</p></div>
+<div><h3>I bought Pro before. How do I get it back?</h3><p>Open the Pro page in the app and tap “Restore purchase”.</p></div>
+    <div><h3>Found a bug or have an idea?</h3><p>Write to <a href="mailto:pockeyapp@gmail.com">pockeyapp@gmail.com</a></p></div>
+  </section>
 </main>
+<footer><div class="wrap"><a href="hourly-wage-timer.html">Hourly wage timer</a> · <a href="babysitting-pay-calculator.html">Babysitting pay calculator</a> · <a href="privacy.html">Privacy</a><br><a href="de.html" hreflang="de" lang="de">Deutsch</a> · <a href="fr.html" hreflang="fr" lang="fr">Français</a> · <a href="it.html" hreflang="it" lang="it">Italiano</a> · <a href="es.html" hreflang="es" lang="es">Español</a> · <a href="nl.html" hreflang="nl" lang="nl">Nederlands</a> · <a href="pt.html" hreflang="pt-BR" lang="pt-BR">Português</a><br>© Erik Schnell</div></footer>
 </body>
 </html>
