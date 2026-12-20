@@ -6,88 +6,148 @@
 <title>Babysitting Pay Calculator: hours, rate and total</title>
 <meta name="description" content="Enter start time, end time and hourly rate to see what you are owed for babysitting, tutoring, yard work or any other side job.">
 <meta name="apple-itunes-app" content="app-id=1586378254">
+<meta name="theme-color" content="#c4527a">
+<meta property="og:title" content="Babysitting Pay Calculator: hours, rate and total">
+<meta property="og:description" content="Enter start time, end time and hourly rate to see what you are owed for babysitting, tutoring, yard work or any other side job.">
+<meta property="og:image" content="https://pockeyapp.com/icon.png">
 <link rel="canonical" href="https://pockeyapp.com/babysitting-pay-calculator.html">
-<link rel="alternate" hreflang="de" href="https://pockeyapp.com/babysitting-lohn-rechner.html">
 <link rel="alternate" hreflang="en" href="https://pockeyapp.com/babysitting-pay-calculator.html">
+<link rel="alternate" hreflang="de" href="https://pockeyapp.com/babysitting-lohn-rechner.html">
+<link rel="alternate" hreflang="fr" href="https://pockeyapp.com/calcul-salaire-babysitting.html">
+<link rel="alternate" hreflang="it" href="https://pockeyapp.com/calcolo-paga-babysitter.html">
+<link rel="alternate" hreflang="es" href="https://pockeyapp.com/calculadora-pago-canguro.html">
+<link rel="alternate" hreflang="nl" href="https://pockeyapp.com/oppas-loon-berekenen.html">
+<link rel="alternate" hreflang="pt-BR" href="https://pockeyapp.com/calculadora-pagamento-baba.html">
+<link rel="alternate" hreflang="x-default" href="https://pockeyapp.com/babysitting-pay-calculator.html">
 <link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Babysitting pay calculator", "url": "https://pockeyapp.com/babysitting-pay-calculator.html", "description": "Enter start time, end time and hourly rate to see what you are owed for babysitting, tutoring, yard work or any other side job.", "inLanguage": "en", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <style>
-  :root { --a:#c4527a; --b:#f7a072; --ink:#fff; --muted:rgba(255,255,255,.78); }
+  :root { --a:#b3426c; --b:#d9784d; --card:rgba(0,0,0,.28); --line:rgba(255,255,255,.28); }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif; color:var(--ink);
-         background:linear-gradient(135deg,var(--b),var(--a)); min-height:100vh; }
-  main { max-width:880px; margin:0 auto; padding:56px 24px 40px; }
-  header { display:flex; gap:20px; align-items:center; margin-bottom:28px; }
-  header img { width:84px; height:84px; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
-  h1 { font-size:clamp(34px,6vw,54px); line-height:1.05; letter-spacing:-.02em; }
-  .lead { font-size:clamp(19px,2.6vw,23px); color:var(--muted); max-width:640px; margin:10px 0 28px; }
+  body { font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#fff; background:linear-gradient(200deg,var(--a),var(--b)); min-height:100vh; }
+  html { background:var(--b); }
+  main { max-width:960px; margin:0 auto; padding:28px 20px 40px; }
+  h1 { font-size:clamp(28px,5vw,42px); line-height:1.1; letter-spacing:-.02em; text-wrap:balance; }
+  h2 { font-size:22px; margin-bottom:10px; text-wrap:balance; }
+  .lead { font-size:18px; margin:8px 0 22px; max-width:640px; }
+  .tool { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; }
+  @media (max-width:760px) { .tool { grid-template-columns:minmax(0,1fr); } }
+  .card { background:var(--card); border-radius:20px; padding:20px; }
+  .side { display:grid; gap:16px; }
+  .fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:end; }
+  label { display:block; font-size:15px; font-weight:600; min-width:0; }
+  input,select { display:block; width:100%; margin-top:5px; padding:10px 12px; font:inherit; font-size:17px; color:#fff; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.5); border-radius:12px; min-height:48px; color-scheme:dark; }
+  option { color:#fff; background:#5a2a3a; }
+  button { font:inherit; font-weight:600; color:#fff; background:rgba(255,255,255,.2); border:0; border-radius:12px; padding:10px 16px; min-height:44px; cursor:pointer; }
+  button:hover { background:rgba(255,255,255,.3); }
+  button[aria-pressed=true], .primary { background:#fff; color:#1b1b1f; } .primary:hover { background:#f3e9ee; }
+  button:disabled { opacity:.45; cursor:default; }
+  :focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  .wide { grid-column:1/-1; }
+  .modes { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:rgba(0,0,0,.25); border-radius:14px; }
+  .modes button { background:none; border-radius:10px; min-height:40px; } .modes button[aria-pressed=true] { background:#fff; color:#1b1b1f; } .modes button:disabled { opacity:1; } .modes button:disabled[aria-pressed=false] { opacity:.6; }
+  .money { font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:52px; font-size:clamp(32px,14cqi,80px); white-space:nowrap; font-weight:700; line-height:1.1; margin-top:26px; font-variant-numeric:tabular-nums; text-align:center; }
+  .time { font-size:28px; font-weight:600; font-variant-numeric:tabular-nums; text-align:center; margin-bottom:22px; }
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .actions button { min-height:58px; line-height:1.2; border-radius:16px; } .timer .fields { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+  .row { display:flex; justify-content:space-between; gap:12px; align-items:baseline; }
+  .big { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  progress { display:block; appearance:none; width:100%; height:8px; border:0; border-radius:4px; overflow:hidden; background:rgba(255,255,255,.25); margin:10px 0 16px; }
+  progress::-webkit-progress-bar { background:rgba(255,255,255,.25); } progress::-webkit-progress-value { background:#fff; } progress::-moz-progress-bar { background:#fff; }
+  ul.jobs { list-style:none; } ul.jobs li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:12px 0; border-top:1px solid var(--line); }
+  ul.jobs small { display:block; font-size:14px; } ul.jobs .acts { grid-column:1/-1; display:flex; gap:8px; } ul.jobs button { font-size:14px; padding:6px 12px; min-height:36px; }
+  .app { display:flex; gap:20px; align-items:center; margin:24px 0; flex-wrap:wrap; } .app img { width:76px; height:76px; border-radius:18px; } .app div { flex:1 1 300px; }
   .cta { display:inline-block; background:#000; color:#fff; text-decoration:none; padding:14px 22px; border-radius:14px; font-weight:600; }
-  .cta small { display:block; font-weight:400; font-size:12px; opacity:.8; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin:48px 0; }
-  .card { background:rgba(255,255,255,.14); border-radius:20px; padding:22px; backdrop-filter:blur(6px); }
-  .card .e { font-size:34px; } .card h3 { margin:6px 0 4px; font-size:19px; } .card p { color:var(--muted); font-size:16px; }
-  h2 { font-size:28px; margin:40px 0 12px; }
-  section p, section li { color:var(--muted); } section ul { padding-left:20px; }
-  a { color:#fff; }
-  footer { margin-top:56px; font-size:14px; color:var(--muted); }
-  form { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:16px; }
-  label { display:block; font-size:15px; font-weight:600; }
-  input { display:block; width:100%; margin-top:6px; padding:12px; font:inherit; color:#1b1b1f; background:#fff; border:0; border-radius:12px; min-height:48px; }
-  output { display:block; margin-top:22px; font-size:19px; } output strong { display:block; font-size:clamp(38px,8vw,56px); line-height:1.1; font-variant-numeric:tabular-nums; }
-  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; } th,td { text-align:right; padding:9px 6px; border-bottom:1px solid rgba(255,255,255,.25); } th:first-child,td:first-child { text-align:left; }
+  section.text { max-width:680px; margin-top:36px; } section.text p { margin-bottom:22px; }
+  a { color:#fff; } footer { margin-top:40px; font-size:14px; }
+  [hidden] { display:none !important; }
+  .result { text-align:center; } .result .money { margin-top:6px; } .result .time { font-size:18px; font-weight:500; }
+  .tool .card { height:100%; } .tool { align-items:stretch; } .result { container-type:inline-size; display:flex; flex-direction:column; justify-content:center; }
+  #bad { font-weight:600; } table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th,td { text-align:right; padding:11px 6px; border-top:1px solid var(--line); } tr:first-child th { border:0; } th:first-child,td:first-child { text-align:left; font-weight:600; }
+  @media (max-width:400px) { th,td { padding:11px 3px; font-size:16px; } }
+  .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-top:16px; } @media (max-width:760px) { .two { grid-template-columns:minmax(0,1fr); } }
+  ol { padding-left:22px; } ol li { margin-bottom:12px; }
 </style>
 </head>
 <body>
 <main>
   <h1>Babysitting pay calculator</h1>
-  <p class="lead">Enter when you started, when you finished and your hourly rate. Works for tutoring, yard work and other side jobs too, even past midnight.</p>
-  <div class="card">
-    <form id="f" onsubmit="return false">
-      <label>Start<input id="start" type="time" value="18:00"></label>
-      <label>End<input id="end" type="time" value="22:30"></label>
-      <label>Break (minutes)<input id="brk" type="number" inputmode="numeric" min="0" step="5" value="0"></label>
-      <label>Hourly rate<input id="rate" type="number" inputmode="decimal" min="0" step="0.5" value="12"></label>
-      <label>Extra (e.g. travel)<input id="extra" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
+  <p class="lead">Enter when you started, when you finished and your hourly rate. It also works past midnight, and for tutoring, yard work and other side jobs.</p>
+  <div class="tool">
+    <form class="card" id="f">
+      <div class="fields">
+        <label>Start<input id="start" type="time" value="18:00" required></label>
+        <label>End<input id="end" type="time" value="22:30" required></label>
+        <label>Hourly rate<input id="rate" type="number" inputmode="decimal" min="0" max="9999" step="0.5"></label>
+        <label>Currency<select id="cur"></select></label>
+        <label>Break (minutes)<input id="brk" type="number" inputmode="numeric" min="0" step="5" value="0"></label>
+        <label>Extra, such as travel<input id="extra" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
+        <label class="wide">Job<input id="cat" list="cats" maxlength="40"><datalist id="cats"></datalist></label>
+      </div>
     </form>
-    <output id="out" for="start end brk rate extra" aria-live="polite"></output>
+    <div class="card result">
+      <p id="bad" role="alert" hidden></p>
+      <div id="ok">
+        <div aria-live="polite"><p id="earn"></p><div class="money" id="money"></div><p class="time" id="time"></p></div>
+        <div class="actions"><button id="share" class="primary" type="button"></button><button id="save" type="button"></button></div>
+        <p id="saved" hidden style="margin-top:14px"><a href="hourly-wage-timer.html" id="toTimer"></a></p>
+      </div>
+    </div>
   </div>
 
-  <section>
-    <h2>How to work it out yourself</h2>
-    <ol style="padding-left:22px"><li>Turn the time into hours: divide the minutes by 60. 3 hours 45 minutes is 3.75 hours.</li><li>Multiply by the hourly rate: 3.75 × 12 = 45.</li><li>Add any extras, such as travel money.</li></ol>
-    <h2>Hourly rate table</h2>
-    <table>
-      <tr><th>Hourly rate</th><th>2 h</th><th>3 h</th><th>4 h</th><th>5 h</th></tr>
-      <tr><td>8</td><td>16</td><td>24</td><td>32</td><td>40</td></tr>
-      <tr><td>10</td><td>20</td><td>30</td><td>40</td><td>50</td></tr>
-      <tr><td>12</td><td>24</td><td>36</td><td>48</td><td>60</td></tr>
-      <tr><td>15</td><td>30</td><td>45</td><td>60</td><td>75</td></tr>
-      <tr><td>18</td><td>36</td><td>54</td><td>72</td><td>90</td></tr>
-      <tr><td>20</td><td>40</td><td>60</td><td>80</td><td>100</td></tr>
-      <tr><td>25</td><td>50</td><td>75</td><td>100</td><td>125</td></tr>
-    </table>
-    <h2>Never do the math again</h2>
-    <p style="margin-bottom:20px">With the free app Pockey you start a timer when you start working and see what you earn, live. Every job is saved and can be marked as paid.</p>
-    <a class="cta" href="https://apps.apple.com/app/id1586378254">Get it on the App Store<small>Free · iPhone</small></a>
-  </section>
+  <div class="card app">
+    <img src="icon.png" alt="">
+    <div><h2>Never do the math again</h2><p>With the free app Pockey you start a timer when you start working and see what you earn, live. Every job is saved and can be marked as paid.</p></div>
+    <a class="cta" href="https://apps.apple.com/app/id1586378254">Get it on the App Store</a>
+  </div>
 
-  <footer><a href="hourly-wage-timer.html">Hourly wage timer</a> · <a href="index.html">More about Pockey</a> · <a href="privacy.html">Privacy</a> · <a href="babysitting-lohn-rechner.html" hreflang="de">Deutsch</a></footer>
+  <div class="two">
+    <section class="card"><h2>Hourly rate table</h2><table><tr><th scope="col">Hourly rate</th><th scope="col">2 h</th><th scope="col">3 h</th><th scope="col">4 h</th><th scope="col">5 h</th></tr><tr><td>10</td><td>20</td><td>30</td><td>40</td><td>50</td></tr><tr><td>12</td><td>24</td><td>36</td><td>48</td><td>60</td></tr><tr><td>15</td><td>30</td><td>45</td><td>60</td><td>75</td></tr><tr><td>18</td><td>36</td><td>54</td><td>72</td><td>90</td></tr><tr><td>20</td><td>40</td><td>60</td><td>80</td><td>100</td></tr><tr><td>25</td><td>50</td><td>75</td><td>100</td><td>125</td></tr></table></section>
+    <section class="card"><h2>How to work it out yourself</h2><ol><li>Turn the time into hours: divide the minutes by 60. 3 hours 45 minutes is 3.75 hours.</li><li>Multiply by the hourly rate: 3.75 × 12 = 45.</li><li>Add any extras, such as travel money.</li></ol></section>
+  </div>
+  <footer><a href="hourly-wage-timer.html">Hourly wage timer</a> · <a href="index.html">About Pockey</a> · <a href="privacy.html">Privacy</a><br><a href="babysitting-lohn-rechner.html" hreflang="de" lang="de">Deutsch</a> · <a href="calcul-salaire-babysitting.html" hreflang="fr" lang="fr">Français</a> · <a href="calcolo-paga-babysitter.html" hreflang="it" lang="it">Italiano</a> · <a href="calculadora-pago-canguro.html" hreflang="es" lang="es">Español</a> · <a href="oppas-loon-berekenen.html" hreflang="nl" lang="nl">Nederlands</a> · <a href="calculadora-pagamento-baba.html" hreflang="pt-BR" lang="pt-BR">Português</a></footer>
 </main>
 <script>
-const $ = id => document.getElementById(id), out = $('out');
+const T = {"earn": "You earn", "work": "{h} h {m} min of work", "bad": "Please check your entries. The break cannot be longer than the work.", "share": "Copy as message", "copied": "Copied", "save": "Save job", "saved": "Saved in your timer", "locale": "en-US", "cur": "USD", "rate": 15, "cats": ["Babysitting", "Tutoring", "Gardening", "Dog walking", "Cleaning"]};
+const $ = id => document.getElementById(id), KEY = 'pockey-web';
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const num = id => Math.max(0, parseFloat($(id).value) || 0);
 const mins = id => { const [h, m] = $(id).value.split(':').map(Number); return h * 60 + m; };
+const money = v => new Intl.NumberFormat(T.locale === 'de-CH' && $('cur').value !== 'CHF' ? 'de-DE' : T.locale, { style: 'currency', currency: $('cur').value }).format(v);
+const byRegion = { CH:'CHF', LI:'CHF', US:'USD', GB:'GBP', BR:'BRL', CA:'CAD', AU:'AUD' };
+let now = {};
 function calc() {
   let work = mins('end') - mins('start');
   if (work < 0) work += 1440;
   work -= num('brk');
-  out.textContent = '';
-  if (!(work >= 0)) { out.textContent = 'Please check your entries. The break cannot be longer than the work.'; return; }
-  const total = work / 60 * num('rate') + num('extra');
-  const strong = document.createElement('strong');
-  strong.textContent = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  out.append('You earn', strong, '{h} h {m} min of work'.replace('{h}', Math.floor(work / 60)).replace('{m}', Math.round(work % 60)));
+  const ok = work >= 0;
+  $('ok').hidden = !ok; $('bad').hidden = ok; $('bad').textContent = ok ? '' : T.bad;
+  if (!ok) return;
+  now = { work, rate: num('rate'), extra: num('extra'), cat: $('cat').value.trim() || T.cats[0] };
+  now.total = work / 60 * now.rate + now.extra;
+  now.label = T.work.replace('{h}', Math.floor(work / 60)).replace('{m}', Math.round(work % 60));
+  $('money').textContent = money(now.total); $('time').textContent = now.label;
+  $('share').textContent = T.share; $('save').textContent = T.save; $('save').disabled = work === 0; $('saved').hidden = true;
 }
-$('f').addEventListener('input', calc); calc();
+$('share').onclick = async () => {
+  const text = `${now.cat}, ${$('start').value}–${$('end').value}: ${now.label}, ${money(now.rate)}/h${now.extra ? ' + ' + money(now.extra) : ''} = ${money(now.total)}`;
+  try { await navigator.clipboard.writeText(text); $('share').textContent = T.copied; } catch { prompt(T.share, text); }
+};
+// The web timer reads the same list, so a saved job shows up there.
+$('save').onclick = () => {
+  const s = read();
+  s.jobs = [{ id: Date.now(), t: Date.now(), cat: now.cat, sec: now.work * 60, rate: now.rate, extra: now.extra, cur: $('cur').value, paid: false }, ...(s.jobs || [])];
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { return; }
+  $('save').disabled = true; $('saved').hidden = false;
+};
+const s = read();
+['EUR', 'CHF', 'USD', 'GBP', 'BRL', 'CAD', 'AUD'].forEach(c => $('cur').append(new Option(c, c)));
+T.cats.forEach(c => $('cats').append(new Option(c, c)));
+$('cur').value = s.cur || byRegion[(navigator.language.split('-')[1] || '').toUpperCase()] || T.cur;
+$('rate').value = s.rate || T.rate; $('cat').value = s.cat || T.cats[0];
+$('earn').textContent = T.earn; $('toTimer').textContent = T.saved + ' →';
+$('f').addEventListener('input', calc); $('f').addEventListener('submit', e => e.preventDefault()); calc();
 </script>
 </body>
 </html>

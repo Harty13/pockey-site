@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Builds the home pages, the web timer pages and the sitemap. Run: python3 tools/build.py"""
+"""Builds the home pages, the web timer pages, the pay calculators and the sitemap. Run: python3 tools/build.py"""
 import html, json, pathlib
+from calcs import C
 from homes import H
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://pockeyapp.com/'
@@ -14,7 +15,7 @@ P = {
   q1='How are the earnings calculated?', a1='Working time in hours times your hourly rate. 2 hours 30 minutes at 15 per hour is 2.5 × 15 = 37.50.',
   q2='Does it keep counting if I close the page?', a2='Yes. The start time is saved in your browser. Open the page again and the clock shows the right time and amount.',
   q3='Where are my jobs stored?', a3='Only in this browser, on this device. Nothing is sent to us. If you clear your browser data, the jobs are gone.',
-  about='About Pockey', calc=('babysitting-pay-calculator.html','Babysitting pay calculator'), privacy='Privacy'),
+  about='About Pockey', privacy='Privacy'),
 'de': dict(slug='stundenlohn-timer.html', locale='de-CH', cur='EUR', r=15, home='de.html',
   title='Stundenlohn-Timer: Sieh live, was du verdienst', desc='Gratis Online-Timer für Babysitten, Nachhilfe und Nebenjobs. Stundenlohn eingeben, starten und jede Sekunde sehen, was du verdienst. Ohne Konto.',
   h1='Stundenlohn-Timer', lead='Gib deinen Stundenlohn ein, drück auf Start und sieh jede Sekunde, was du verdienst. Gratis und ohne Konto.',
@@ -24,7 +25,7 @@ P = {
   q1='Wie wird der Verdienst berechnet?', a1='Arbeitszeit in Stunden mal Stundenlohn. 2 Stunden 30 Minuten zu 15 pro Stunde sind 2,5 × 15 = 37,50.',
   q2='Zählt der Timer weiter, wenn ich die Seite schliesse?', a2='Ja. Die Startzeit ist in deinem Browser gespeichert. Öffne die Seite wieder, und Zeit und Betrag stimmen.',
   q3='Wo sind meine Jobs gespeichert?', a3='Nur in diesem Browser auf diesem Gerät. Es wird nichts an uns gesendet. Wenn du die Browserdaten löschst, sind die Jobs weg.',
-  about='Über Pockey', calc=('babysitting-lohn-rechner.html','Babysitting-Lohn berechnen'), privacy='Datenschutz (Englisch)'),
+  about='Über Pockey', privacy='Datenschutz (Englisch)'),
 'fr': dict(slug='minuteur-tarif-horaire.html', locale='fr-FR', cur='EUR', r=12, home='fr.html',
   title='Minuteur de tarif horaire : tes gains en direct', desc='Minuteur en ligne gratuit pour le babysitting, les cours et les petits jobs. Entre ton tarif horaire et vois tes gains chaque seconde. Sans compte.',
   h1='Minuteur de tarif horaire', lead='Entre ton tarif horaire, appuie sur Démarrer et vois tes gains seconde par seconde. Gratuit, sans compte.',
@@ -96,10 +97,26 @@ def build_timers():
     for l, p in P.items():
         js = dict(p['js'], locale=p['locale'], cur=p['cur'], rate=p['r'], goal=p['goal'], title=p['title'])
         ld = {'@context':'https://schema.org','@type':'WebApplication','name':p['h1'],'url':BASE+p['slug'],'description':p['desc'],'inLanguage':l,'applicationCategory':'UtilitiesApplication','operatingSystem':'Any','offers':{'@type':'Offer','price':'0','priceCurrency':p['cur']}}
-        links = [f'<a href="{p["home"]}">{p["about"]}</a>'] + ([f'<a href="{p["calc"][0]}">{p["calc"][1]}</a>'] if 'calc' in p else []) + [f'<a href="privacy.html">{p["privacy"]}</a>']
+        links = [f'<a href="{p["home"]}">{p["about"]}</a>'] + [f'<a href="{C[l]["slug"]}">{C[l]["h1"]}</a>'] + [f'<a href="privacy.html">{p["privacy"]}</a>']
         v = {k: html.escape(x) for k, x in p.items() if isinstance(x, str)}
         v.update(lang=l, base=BASE, alternates=alternates(files), jsonld=json.dumps(ld, ensure_ascii=False), js=json.dumps(js, ensure_ascii=False), footer=' · '.join(links) + '<br>' + languages(files, l))
         render('timer.template.html', v, p['slug'])
+
+def build_calcs():
+    files = {l: c['slug'] for l, c in C.items()}
+    for l, c in C.items():
+        p = P[l]
+        js = dict(c['js'], locale=p['locale'], cur=p['cur'], rate=c['rate0'], cats=p['js']['cats'])
+        ld = {'@context':'https://schema.org','@type':'WebApplication','name':c['h1'],'url':BASE+c['slug'],'description':c['desc'],'inLanguage':l,'applicationCategory':'FinanceApplication','operatingSystem':'Any','offers':{'@type':'Offer','price':'0','priceCurrency':p['cur']}}
+        rows = '<tr><th scope="col">' + html.escape(p['rate']) + '</th>' + ''.join(f'<th scope="col">{n} {c["hour"]}</th>' for n in range(2, 6)) + '</tr>'
+        rows += ''.join(f'<tr><td>{r}</td>' + ''.join(f'<td>{r * n}</td>' for n in range(2, 6)) + '</tr>' for r in c['rates'])
+        links = [(p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        v = {k: html.escape(p[k]) for k in ('job', 'rate', 'currency', 'appCta')}
+        v.update({k: html.escape(x) for k, x in c.items() if isinstance(x, str)})
+        v.update(lang=l, base=BASE, timer=p['slug'], alternates=alternates(files), jsonld=json.dumps(ld, ensure_ascii=False), js=json.dumps(js, ensure_ascii=False),
+                 tableRows=f'<table>{rows}</table>', steps=''.join(f'<li>{html.escape(x)}</li>' for x in c['steps']),
+                 footer=' · '.join(f'<a href="{a}">{html.escape(b)}</a>' for a, b in links) + '<br>' + languages(files, l))
+        render('calc.template.html', v, c['slug'])
 
 def build_homes():
     files = {l: p['home'] for l, p in P.items()}
@@ -107,7 +124,7 @@ def build_homes():
     for l, h in H.items():
         p = P[l]
         ld = {'@context':'https://schema.org','@type':'MobileApplication','name':'Pockey','operatingSystem':'iOS','applicationCategory':'UtilitiesApplication','description':h['desc'],'image':BASE+'icon.png','url':'https://apps.apple.com/app/id1586378254','offers':{'@type':'Offer','price':'0','priceCurrency':p['cur']}}
-        links = [(p['slug'], p['h1'])] + ([p['calc']] if 'calc' in p else []) + [('privacy.html', p['privacy'])]
+        links = [(p['slug'], p['h1'])] + [(C[l]['slug'], C[l]['h1'])] + [('privacy.html', p['privacy'])]
         v = {k: html.escape(x) for k, x in h.items() if isinstance(x, str)}
         v.update(lang=l, base=BASE, canonical=BASE + ('' if p['home'] == 'index.html' else p['home']), alternates=alternates(files), jsonld=json.dumps(ld, ensure_ascii=False), timer=p['slug'],
                  features=block(h['features']), pro=block(h['pro']), faq=block(h['faq']),
@@ -115,10 +132,10 @@ def build_homes():
         render('home.template.html', v, p['home'])
 
 def build_sitemap():
-    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [p['calc'][0] for p in P.values() if 'calc' in p]
+    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()]
     rows = ''.join(f'  <url><loc>{BASE}{"" if f == "index.html" else f}</loc></url>\n' for f in pages)
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n')
 
 if __name__ == '__main__':
-    build_timers(); build_homes(); build_sitemap()
+    build_timers(); build_calcs(); build_homes(); build_sitemap()
     print('ok')
