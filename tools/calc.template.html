@@ -137,8 +137,9 @@ $('save').onclick = () => {
 const s = read();
 ['EUR', 'CHF', 'USD', 'GBP', 'BRL', 'CAD', 'AUD'].forEach(c => $('cur').append(new Option(c, c)));
 T.cats.forEach(c => $('cats').append(new Option(c, c)));
-$('cur').value = s.cur || byRegion[(navigator.language.split('-')[1] || '').toUpperCase()] || T.cur;
-$('rate').value = s.rate || T.rate; $('cat').value = s.cat || T.cats[0];
+const q = new URLSearchParams(location.search);
+$('cur').value = [...$('cur').options].some(o => o.value === q.get('cur')) ? q.get('cur') : s.cur || byRegion[(navigator.language.split('-')[1] || '').toUpperCase()] || T.cur;
+$('rate').value = parseFloat(q.get('rate')) || s.rate || T.rate; $('cat').value = s.cat || T.cats[0];
 $('earn').textContent = T.earn; $('toTimer').textContent = T.saved + ' →';
 $('f').addEventListener('input', calc); $('f').addEventListener('submit', e => e.preventDefault()); calc();
 </script>

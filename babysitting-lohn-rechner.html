@@ -106,7 +106,7 @@
     <section class="card"><h2>Stundenlohn-Tabelle</h2><table><tr><th scope="col">Stundenlohn</th><th scope="col">2 h</th><th scope="col">3 h</th><th scope="col">4 h</th><th scope="col">5 h</th></tr><tr><td>8</td><td>16</td><td>24</td><td>32</td><td>40</td></tr><tr><td>10</td><td>20</td><td>30</td><td>40</td><td>50</td></tr><tr><td>12</td><td>24</td><td>36</td><td>48</td><td>60</td></tr><tr><td>15</td><td>30</td><td>45</td><td>60</td><td>75</td></tr><tr><td>20</td><td>40</td><td>60</td><td>80</td><td>100</td></tr><tr><td>25</td><td>50</td><td>75</td><td>100</td><td>125</td></tr></table></section>
     <section class="card"><h2>So rechnest du selbst</h2><ol><li>Rechne die Arbeitszeit in Stunden um: Minuten durch 60. 3 Stunden 45 Minuten sind 3,75 Stunden.</li><li>Multipliziere mit dem Stundenlohn: 3,75 × 12 = 45.</li><li>Zähl Extras dazu, zum Beispiel Fahrgeld.</li></ol></section>
   </div>
-  <footer><a href="stundenlohn-timer.html">Stundenlohn-Timer</a> · <a href="de.html">Über Pockey</a> · <a href="privacy.html">Datenschutz (Englisch)</a><br><a href="babysitting-pay-calculator.html" hreflang="en" lang="en">English</a> · <a href="calcul-salaire-babysitting.html" hreflang="fr" lang="fr">Français</a> · <a href="calcolo-paga-babysitter.html" hreflang="it" lang="it">Italiano</a> · <a href="calculadora-pago-canguro.html" hreflang="es" lang="es">Español</a> · <a href="oppas-loon-berekenen.html" hreflang="nl" lang="nl">Nederlands</a> · <a href="calculadora-pagamento-baba.html" hreflang="pt-BR" lang="pt-BR">Português</a></footer>
+  <footer><a href="babysitter-stundenlohn.html">Was kostet Babysitten pro Stunde?</a> · <a href="stundenlohn-timer.html">Stundenlohn-Timer</a> · <a href="de.html">Über Pockey</a> · <a href="privacy.html">Datenschutz (Englisch)</a><br><a href="babysitting-pay-calculator.html" hreflang="en" lang="en">English</a> · <a href="calcul-salaire-babysitting.html" hreflang="fr" lang="fr">Français</a> · <a href="calcolo-paga-babysitter.html" hreflang="it" lang="it">Italiano</a> · <a href="calculadora-pago-canguro.html" hreflang="es" lang="es">Español</a> · <a href="oppas-loon-berekenen.html" hreflang="nl" lang="nl">Nederlands</a> · <a href="calculadora-pagamento-baba.html" hreflang="pt-BR" lang="pt-BR">Português</a></footer>
 </main>
 <script>
 const T = {"earn": "Du bekommst", "work": "{h} Std. {m} Min. Arbeit", "bad": "Bitte prüf deine Angaben. Die Pause darf nicht länger sein als die Arbeit.", "share": "Als Nachricht kopieren", "copied": "Kopiert", "save": "Job speichern", "saved": "In deinem Timer gespeichert", "locale": "de-CH", "cur": "EUR", "rate": 12, "cats": ["Babysitten", "Nachhilfe", "Gartenarbeit", "Hund ausführen", "Putzen"]};
@@ -144,8 +144,9 @@ $('save').onclick = () => {
 const s = read();
 ['EUR', 'CHF', 'USD', 'GBP', 'BRL', 'CAD', 'AUD'].forEach(c => $('cur').append(new Option(c, c)));
 T.cats.forEach(c => $('cats').append(new Option(c, c)));
-$('cur').value = s.cur || byRegion[(navigator.language.split('-')[1] || '').toUpperCase()] || T.cur;
-$('rate').value = s.rate || T.rate; $('cat').value = s.cat || T.cats[0];
+const q = new URLSearchParams(location.search);
+$('cur').value = [...$('cur').options].some(o => o.value === q.get('cur')) ? q.get('cur') : s.cur || byRegion[(navigator.language.split('-')[1] || '').toUpperCase()] || T.cur;
+$('rate').value = parseFloat(q.get('rate')) || s.rate || T.rate; $('cat').value = s.cat || T.cats[0];
 $('earn').textContent = T.earn; $('toTimer').textContent = T.saved + ' →';
 $('f').addEventListener('input', calc); $('f').addEventListener('submit', e => e.preventDefault()); calc();
 </script>

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Builds the home pages, the web timer pages, the pay calculators and the sitemap. Run: python3 tools/build.py"""
+"""Builds the home pages, the web timer pages, the pay calculators, the rate guides and the sitemap. Run: python3 tools/build.py"""
 import html, json, pathlib
 from calcs import C
+from guides import G
 from homes import H
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://pockeyapp.com/'
@@ -110,7 +111,7 @@ def build_calcs():
         ld = {'@context':'https://schema.org','@type':'WebApplication','name':c['h1'],'url':BASE+c['slug'],'description':c['desc'],'inLanguage':l,'applicationCategory':'FinanceApplication','operatingSystem':'Any','offers':{'@type':'Offer','price':'0','priceCurrency':p['cur']}}
         rows = '<tr><th scope="col">' + html.escape(p['rate']) + '</th>' + ''.join(f'<th scope="col">{n} {c["hour"]}</th>' for n in range(2, 6)) + '</tr>'
         rows += ''.join(f'<tr><td>{r}</td>' + ''.join(f'<td>{r * n}</td>' for n in range(2, 6)) + '</tr>' for r in c['rates'])
-        links = [(p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        links = guide_link(l) + [(p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
         v = {k: html.escape(p[k]) for k in ('job', 'rate', 'currency', 'appCta')}
         v.update({k: html.escape(x) for k, x in c.items() if isinstance(x, str)})
         v.update(lang=l, base=BASE, timer=p['slug'], alternates=alternates(files), jsonld=json.dumps(ld, ensure_ascii=False), js=json.dumps(js, ensure_ascii=False),
@@ -118,13 +119,34 @@ def build_calcs():
                  footer=' · '.join(f'<a href="{a}">{html.escape(b)}</a>' for a, b in links) + '<br>' + languages(files, l))
         render('calc.template.html', v, c['slug'])
 
+def guide_link(l):
+    return [(G[l]['slug'], G[l]['h1'])] if l in G else []
+
+def build_guides():
+    esc = html.escape
+    for l, g in G.items():
+        p, c = P[l], C[l]
+        other = next(x for x in G if x != l)
+        ld = {'@context':'https://schema.org','@type':'Article','headline':g['h1'],'description':g['desc'],'inLanguage':l,'url':BASE+g['slug'],'dateModified':'2026-12-20','image':BASE+'icon.png','author':{'@type':'Organization','name':'Pockey','url':BASE}}
+        tables = ''
+        for name, cur, rows, note in g['tables']:
+            items = ''.join(f'<li><span>{esc(a)}</span><strong>{esc(b)}</strong><a href="{c["slug"]}?rate={r}&amp;cur={cur}" rel="nofollow" aria-label="{esc(g["try_"])}: {esc(a)}, {esc(b)}">{esc(g["try_"])}</a></li>' for a, b, r in rows)
+            tables += f'<section class="card"><h2>{esc(name)}</h2><ul class="rates">{items}</ul><p class="note">{note}</p></section>'
+        links = [(c['slug'], c['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        v = {k: esc(x) for k, x in g.items() if isinstance(x, str)}
+        v.update(lang=l, base=BASE, alternates='', jsonld=json.dumps(ld, ensure_ascii=False), tables=tables, calcSlug=c['slug'], calcName=esc(c['h1']),
+                 facts=''.join(f'<dt>{esc(a)}</dt><dd>{esc(b)}</dd>' for a, b in g['facts']), steps=''.join(f'<li>{esc(x)}</li>' for x in g['steps']),
+                 factsNoteHtml=f'<p class="note">{esc(g["factsNote"])}</p>' if g['factsNote'] else '', appTitle=esc(c['appTitle']), appText=esc(c['appText']), appCta=esc(p['appCta']),
+                 footer=' · '.join(f'<a href="{a}">{esc(b)}</a>' for a, b in links) + f'<br><a href="{G[other]["slug"]}" hreflang="{other}" lang="{other}">{esc(g["other"])}</a>')
+        render('guide.template.html', v, g['slug'])
+
 def build_homes():
     files = {l: p['home'] for l, p in P.items()}
     block = lambda rows: '\n'.join(f'<div><h3>{html.escape(a)}</h3><p>{html.escape(b)}</p></div>' for a, b in rows)
     for l, h in H.items():
         p = P[l]
         ld = {'@context':'https://schema.org','@type':'MobileApplication','name':'Pockey','operatingSystem':'iOS','applicationCategory':'UtilitiesApplication','description':h['desc'],'image':BASE+'icon.png','url':'https://apps.apple.com/app/id1586378254','offers':{'@type':'Offer','price':'0','priceCurrency':p['cur']}}
-        links = [(p['slug'], p['h1'])] + [(C[l]['slug'], C[l]['h1'])] + [('privacy.html', p['privacy'])]
+        links = [(p['slug'], p['h1'])] + [(C[l]['slug'], C[l]['h1'])] + guide_link(l) + [('privacy.html', p['privacy'])]
         v = {k: html.escape(x) for k, x in h.items() if isinstance(x, str)}
         v.update(lang=l, base=BASE, canonical=BASE + ('' if p['home'] == 'index.html' else p['home']), alternates=alternates(files), jsonld=json.dumps(ld, ensure_ascii=False), timer=p['slug'],
                  features=block(h['features']), pro=block(h['pro']), faq=block(h['faq']),
@@ -132,10 +154,10 @@ def build_homes():
         render('home.template.html', v, p['home'])
 
 def build_sitemap():
-    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()]
+    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [g['slug'] for g in G.values()]
     rows = ''.join(f'  <url><loc>{BASE}{"" if f == "index.html" else f}</loc></url>\n' for f in pages)
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n')
 
 if __name__ == '__main__':
-    build_timers(); build_calcs(); build_homes(); build_sitemap()
+    build_timers(); build_calcs(); build_guides(); build_homes(); build_sitemap()
     print('ok')
