@@ -3,6 +3,7 @@
 import html, json, pathlib
 from calcs import C
 from guides import G
+from pocketmoney import M
 from homes import H
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://pockeyapp.com/'
@@ -87,8 +88,8 @@ def alternates(files):
 def languages(files, current):
     return ' · '.join(f'<a href="{f}" hreflang="{l}" lang="{l}">{NAMES[l]}</a>' for l, f in files.items() if l != current)
 
-def render(name, values, out):
-    t = (ROOT / 'tools' / name).read_text()
+def render(name, values, out, change=lambda t: t):
+    t = change((ROOT / 'tools' / name).read_text())
     for k, v in values.items(): t = t.replace('{{' + k + '}}', v)
     assert '{{' not in t, (out, t[t.index('{{'):][:40])
     (ROOT / out).write_text(t)
@@ -120,7 +121,7 @@ def build_calcs():
         render('calc.template.html', v, c['slug'])
 
 def guide_link(l):
-    return [(G[l]['slug'], G[l]['h1'])] if l in G else []
+    return [(x[l]['slug'], x[l]['h1']) for x in (G, M) if l in x]
 
 def build_guides():
     esc = html.escape
@@ -132,13 +133,49 @@ def build_guides():
         for name, cur, rows, note in g['tables']:
             items = ''.join(f'<li><span>{esc(a)}</span><strong>{esc(b)}</strong><a href="{c["slug"]}?rate={r}&amp;cur={cur}" rel="nofollow" aria-label="{esc(g["try_"])}: {esc(a)}, {esc(b)}">{esc(g["try_"])}</a></li>' for a, b, r in rows)
             tables += f'<section class="card"><h2>{esc(name)}</h2><ul class="rates">{items}</ul><p class="note">{note}</p></section>'
-        links = [(c['slug'], c['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        links = [(c['slug'], c['h1']), (M[l]['slug'], M[l]['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
         v = {k: esc(x) for k, x in g.items() if isinstance(x, str)}
         v.update(lang=l, base=BASE, alternates='', jsonld=json.dumps(ld, ensure_ascii=False), tables=tables, calcSlug=c['slug'], calcName=esc(c['h1']),
                  facts=''.join(f'<dt>{esc(a)}</dt><dd>{esc(b)}</dd>' for a, b in g['facts']), steps=''.join(f'<li>{esc(x)}</li>' for x in g['steps']),
                  factsNoteHtml=f'<p class="note">{esc(g["factsNote"])}</p>' if g['factsNote'] else '', appTitle=esc(c['appTitle']), appText=esc(c['appText']), appCta=esc(p['appCta']),
                  footer=' · '.join(f'<a href="{a}">{esc(b)}</a>' for a, b in links) + f'<br><a href="{G[other]["slug"]}" hreflang="{other}" lang="{other}">{esc(g["other"])}</a>')
         render('guide.template.html', v, g['slug'])
+
+def build_pocketmoney():
+    """Same page frame as the rate guides, with a savings calculator in place of the link to the pay calculator."""
+    esc = html.escape
+    part = (ROOT / 'tools' / 'pocketmoney.part.html').read_text()
+    css = '''  .ages { list-style:none; margin:6px 0 14px; } .ages li { border-top:1px solid var(--line); } .ages li:first-child { border:0; } .hint { margin-top:-6px; }
+  .ages button, .ages div { display:flex; width:100%; justify-content:space-between; align-items:center; gap:12px; min-height:44px; padding:8px 10px; text-align:left; font-weight:500; background:none; border-radius:10px; } .ages button:hover { background:rgba(255,255,255,.14); } .ages strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .two { align-items:start; }
+  .save { margin-top:16px; scroll-margin-top:16px; } .save-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:center; } @media (max-width:760px) { .save-grid { grid-template-columns:minmax(0,1fr); } }
+  .answers div { padding:14px 0; } .answers div + div { border-top:1px solid var(--line); } .answers dt { font-weight:500; } .answers dd { font-size:34px; font-weight:700; line-height:1.15; margin:0; }
+</style>'''
+    def change(t):
+        a = t.index('  <div class="card app">\n    <div><h2>{{calc}}'); b = t.index('  <div class="two">\n    <section class="card"><h2>{{factsTitle}}')
+        t = t[:a] + t[b:]
+        i = t.index('  <div class="two">{{tables}}</div>\n') + len('  <div class="two">{{tables}}</div>\n')
+        return (t[:i] + part + t[i:]).replace('</style>', css, 1)
+    for l, m in M.items():
+        p, c = P[l], C[l]
+        other = next(x for x in M if x != l)
+        ld = {'@context':'https://schema.org','@type':'Article','headline':m['h1'],'description':m['desc'],'inLanguage':m['lang'],'url':BASE+m['slug'],'dateModified':'2026-12-21','image':BASE+'icon.png','author':{'@type':'Organization','name':'Pockey','url':BASE}}
+        tables = ''
+        for name, cur, rows, note in m['tables']:
+            items = ''
+            for a, b, x in rows:
+                row = f'<span>{esc(a)}</span><strong>{esc(b)}</strong>'
+                items += f'<li><button type="button" data-m="{x:g}" data-cur="{cur}">{row}</button></li>' if x else f'<li><div>{row}</div></li>'
+            hint = f'<p class="note hint">{esc(m["use"])}</p>' if any(x for *_, x in rows) else ''
+            tables += f'<section class="card"><h2>{esc(name)}</h2>{hint}<ul class="ages">{items}</ul><p class="note">{note}</p></section>'
+        links = [(G[l]['slug'], G[l]['h1']), (c['slug'], c['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        v = {k: esc(x) for k, x in m.items() if isinstance(x, str)}
+        first = next(x for x in m['tables'][0][2] if x[0].endswith('12') or x[0].startswith('12'))
+        v.update(base=BASE, alternates='', jsonld=json.dumps(ld, ensure_ascii=False), js=json.dumps(m['js'], ensure_ascii=False), tables=tables, cur0=m['tables'][0][1], m0=f'{first[2]:g}',
+                 facts=''.join(f'<dt>{esc(a)}</dt><dd>{esc(b)}</dd>' for a, b in m['facts']), steps=''.join(f'<li>{esc(x)}</li>' for x in m['steps']),
+                 factsNoteHtml=f'<p class="note">{m["factsNote"]}</p>', appTitle=esc(c['appTitle']), appText=esc(c['appText']), appCta=esc(p['appCta']),
+                 footer=' · '.join(f'<a href="{a}">{esc(b)}</a>' for a, b in links) + f'<br><a href="{M[other]["slug"]}" hreflang="{M[other]["lang"]}" lang="{M[other]["lang"]}">{esc(m["other"])}</a>')
+        render('guide.template.html', v, m['slug'], change)
 
 def build_homes():
     files = {l: p['home'] for l, p in P.items()}
@@ -154,10 +191,10 @@ def build_homes():
         render('home.template.html', v, p['home'])
 
 def build_sitemap():
-    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [g['slug'] for g in G.values()]
+    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, M) for x in d.values()]
     rows = ''.join(f'  <url><loc>{BASE}{"" if f == "index.html" else f}</loc></url>\n' for f in pages)
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n')
 
 if __name__ == '__main__':
-    build_timers(); build_calcs(); build_guides(); build_homes(); build_sitemap()
+    build_timers(); build_calcs(); build_guides(); build_pocketmoney(); build_homes(); build_sitemap()
     print('ok')

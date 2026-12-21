@@ -1,0 +1,38 @@
+  <section class="card save" id="save">
+    <h2>{{calcTitle}}</h2>
+    <div class="save-grid">
+      <div class="fields">
+        <label>{{wish}}<input id="wish" type="number" inputmode="decimal" min="1" step="any" value="200"></label>
+        <label>{{currency}}<select id="cur"><option>CHF</option><option>EUR</option><option>GBP</option><option>USD</option></select></label>
+        <label class="wide">{{monthly}}<input id="monthly" type="number" inputmode="decimal" min="0" step="any" value="{{m0}}"></label>
+        <label>{{hours}}<input id="hours" type="number" inputmode="decimal" min="0" step="any" value="4"></label>
+        <label>{{rate}}<input id="rate" type="number" inputmode="decimal" min="0" step="any" value="10"></label>
+      </div>
+      <dl class="answers" aria-live="polite">
+        <div><dt id="l1"></dt><dd id="a1"></dd></div>
+        <div><dt id="l2"></dt><dd id="a2"></dd></div>
+      </dl>
+    </div>
+  </section>
+  <script>
+  const T = {{js}}, $ = id => document.getElementById(id), num = id => Math.max(0, parseFloat($(id).value) || 0);
+  function months(perMonth) {
+    if (!(perMonth > 0)) return T.never;
+    const n = Math.max(1, Math.ceil(num('wish') / perMonth - 1e-9));
+    return n === 1 ? T.one : T.many.replace('{n}', n.toLocaleString(T.locale));
+  }
+  function show() {
+    const money = x => new Intl.NumberFormat(T.locale, { style:'currency', currency:$('cur').value }).format(x);
+    const base = num('monthly'), all = base + num('hours') * num('rate');
+    $('l1').textContent = T.without + ' (' + money(base) + ')'; $('a1').textContent = months(base);
+    $('l2').textContent = T.withJob + ' (' + money(all) + ')'; $('a2').textContent = months(all);
+  }
+  $('cur').value = '{{cur0}}';
+  $('save').addEventListener('input', show);
+  document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
+    $('monthly').value = b.dataset.m; $('cur').value = b.dataset.cur; show();
+    $('save').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('wish').focus({ preventScroll: true });
+  }));
+  show();
+  </script>
