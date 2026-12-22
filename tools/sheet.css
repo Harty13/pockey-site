@@ -1,0 +1,13 @@
+  .make { display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:20px; align-items:start; } .form { display:grid; gap:14px; }
+  @media (max-width:760px) { .make { grid-template-columns:minmax(0,1fr); } } .form h2 { margin:0; } .form .note { margin:0; } input::placeholder { color:rgba(255,255,255,.75); }
+  .plain { display:flex; align-items:center; min-height:44px; font-weight:600; } .form .primary { min-height:52px; }
+  .paper { container-type:inline-size; } .sheet { aspect-ratio:{{ratio}}; font-size:1.75cqi; line-height:1.35; background:#fff; color:#1b1b1f; padding:3.4em 3.4em 2.4em; display:flex; flex-direction:column; border-radius:.6em; }
+  .sheet header { display:grid; grid-template-columns:1fr 1.15fr; gap:2em; align-items:end; margin-bottom:1.8em; } .st { font-size:3em; font-weight:700; letter-spacing:-.02em; line-height:1.05; } .so { font-size:1.2em; min-height:1.35em; margin-top:.3em; overflow-wrap:anywhere; }
+  .sheet dl div { display:grid; grid-template-columns:7.5em 1fr; align-items:end; margin-top:.7em; } .sheet dt { font-weight:600; } .sheet dd { margin:0; border-bottom:1px solid #77777f; min-height:1.6em; font-size:1.05em; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .sheet table { flex:1; table-layout:fixed; } .sheet th,.sheet td { text-align:left; padding:0 .6em; border:1px solid #b9b9c0; font-size:1em; } .sheet tr:first-child th { border:1px solid #b9b9c0; } .sheet th { height:2.4em; background:#f6e9ee; font-weight:600; }
+  .sheet col, .sheet th:nth-child(1) { width:13%; } .sheet th:nth-child(2) { width:29%; } .sheet th:nth-child(3),.sheet th:nth-child(4) { width:10%; } .sheet th:nth-child(5) { width:12%; } .sheet th:nth-child(6) { width:14%; }
+  .sheet td:last-child { text-align:center; } .box { display:inline-block; width:1.25em; height:1.25em; border:1px solid #55555c; border-radius:.2em; vertical-align:middle; }
+  .sum { display:grid; grid-template-columns:1.4fr 1fr; gap:2.5em; margin:2.6em 0 1.8em; } .sum div { border-bottom:1px solid #77777f; font-weight:600; padding-bottom:.35em; }
+  .sheet footer { margin:0; font-size:1em; display:flex; justify-content:space-between; align-items:center; gap:2em; } .sheet footer svg { width:6em; height:6em; flex:none; }
+  @media print { @page { size:{{size}}; margin:0; } html,body { background:#fff; min-height:0; } main { padding:0; max-width:none; } main > :not(.make), .form { display:none !important; } .make { display:block; } .paper { width:{{width}}; } .sheet { border-radius:0; height:{{height}}; aspect-ratio:auto; -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>

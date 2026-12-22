@@ -5,6 +5,7 @@ from calcs import C
 from guides import G
 from pocketmoney import M
 from homes import H
+from jobs import S, J
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://pockeyapp.com/'
 P = {
@@ -121,7 +122,7 @@ def build_calcs():
         render('calc.template.html', v, c['slug'])
 
 def guide_link(l):
-    return [(x[l]['slug'], x[l]['h1']) for x in (G, M) if l in x]
+    return [(x[l]['slug'], x[l]['h1']) for x in (G, M, S) if l in x] + ([(J['slug'], J['h1'])] if l == 'de' else [])
 
 def build_guides():
     esc = html.escape
@@ -133,7 +134,7 @@ def build_guides():
         for name, cur, rows, note in g['tables']:
             items = ''.join(f'<li><span>{esc(a)}</span><strong>{esc(b)}</strong><a href="{c["slug"]}?rate={r}&amp;cur={cur}" rel="nofollow" aria-label="{esc(g["try_"])}: {esc(a)}, {esc(b)}">{esc(g["try_"])}</a></li>' for a, b, r in rows)
             tables += f'<section class="card"><h2>{esc(name)}</h2><ul class="rates">{items}</ul><p class="note">{note}</p></section>'
-        links = [(c['slug'], c['h1']), (M[l]['slug'], M[l]['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        links = [(c['slug'], c['h1']), (M[l]['slug'], M[l]['h1']), (S[l]['slug'], S[l]['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
         v = {k: esc(x) for k, x in g.items() if isinstance(x, str)}
         v.update(lang=l, base=BASE, alternates='', jsonld=json.dumps(ld, ensure_ascii=False), tables=tables, calcSlug=c['slug'], calcName=esc(c['h1']),
                  facts=''.join(f'<dt>{esc(a)}</dt><dd>{esc(b)}</dd>' for a, b in g['facts']), steps=''.join(f'<li>{esc(x)}</li>' for x in g['steps']),
@@ -177,6 +178,64 @@ def build_pocketmoney():
                  footer=' · '.join(f'<a href="{a}">{esc(b)}</a>' for a, b in links) + f'<br><a href="{M[other]["slug"]}" hreflang="{M[other]["lang"]}" lang="{M[other]["lang"]}">{esc(m["other"])}</a>')
         render('guide.template.html', v, m['slug'], change)
 
+def frame(body, css):
+    """The guide page's head and styles around another body."""
+    def change(t):
+        return t[:t.index('<main>')].replace('</style>', css, 1) + body
+    return change
+
+def build_sheets():
+    esc = html.escape
+    body, css = (ROOT / 'tools' / 'sheet.part.html').read_text(), (ROOT / 'tools' / 'sheet.css').read_text()
+    for l, s in S.items():
+        p, c = P[l], C[l]
+        other = next(x for x in S if x != l)
+        width, height = s['size'].split()
+        ld = {'@context':'https://schema.org','@type':'WebPage','name':s['h1'],'description':s['desc'],'inLanguage':l,'url':BASE+s['slug'],'dateModified':'2026-12-22'}
+        links = s['links'] + [(c['slug'], c['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        cells = '<tr>' + '<td></td>' * (len(s['cols']) - 1) + '<td><span class="box"></span></td></tr>'
+        v = {k: esc(x) for k, x in s.items() if isinstance(x, str)}
+        v.update(lang=l, base=BASE, width=width, height=height, alternates=alternates({x: y['slug'] for x, y in S.items()}).replace('hreflang="x-default" href="' + BASE + S['de']['slug'], 'hreflang="x-default" href="' + BASE + S['en']['slug']),
+                 jsonld=json.dumps(ld, ensure_ascii=False), heads=''.join(f'<th scope="col">{esc(x)}</th>' for x in s['cols']), rowsHtml=cells * s['rows'],
+                 howHtml=''.join(f'<li>{esc(x)}</li>' for x in s['how']), qr=(ROOT / 'tools' / f'qr-{l}.svg').read_text().replace('<svg', '<svg aria-hidden="true"', 1),
+                 appTitle=esc(c['appTitle']), appText=esc(c['appText']), appCta=esc(p['appCta']),
+                 footer=' · '.join(f'<a href="{a}">{esc(b)}</a>' for a, b in links) + f'<br><a href="{S[other]["slug"]}" hreflang="{other}" lang="{other}">{esc(s["other"])}</a>')
+        render('guide.template.html', v, s['slug'], frame(body, css))
+
+def build_jobs():
+    esc, p, c = html.escape, P['de'], C['de']
+    ld = {'@context':'https://schema.org','@type':'Article','headline':J['h1'],'description':J['desc'],'inLanguage':'de','url':BASE+J['slug'],'dateModified':'2026-12-22','image':BASE+'icon.png','author':{'@type':'Organization','name':'Pockey','url':BASE}}
+    rules = ''.join(f'<section class="card"><h2>{esc(t)}</h2><dl>' + ''.join(f'<dt>{esc(a)}</dt><dd>{esc(b)}</dd>' for a, b in rows) + f'</dl><p class="note">{note}</p></section>' for t, rows, note in J['rules'])
+    lists = ''.join(f'<section class="card"><h2>{esc(t)}</h2><ul class="places">' + ''.join(f'<li><a href="{u}">{esc(a)}</a><span>{esc(b)}</span><strong>{esc(w)}</strong></li>' for a, b, w, u in rows) + f'</ul><p class="note">{note}</p></section>' for t, rows, note in J['lists'])
+    links = [(S['de']['slug'], S['de']['h1']), (G['de']['slug'], G['de']['h1']), (M['de']['slug'], M['de']['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+    v = dict(title=esc(J['title']), desc=esc(J['desc']), slug=J['slug'], lang='de', base=BASE, alternates='', jsonld=json.dumps(ld, ensure_ascii=False))
+    body = f'''<main>
+  <h1>{esc(J['h1'])}</h1>
+  <p class="lead">{esc(J['lead'])}</p>
+  <p class="updated">{esc(J['updated'])}</p>
+  <div class="two">{rules}</div>
+  <div class="two">{lists}</div>
+  <p class="more">{J['more']}</p>
+  <div class="card app">
+    <div><h2>{esc(J['sheetTitle'])}</h2><p>{esc(J['sheetText'])}</p></div>
+    <a class="cta light" href="{S['de']['slug']}">{esc(J['sheetCta'])}</a>
+  </div>
+  <section class="card"><h2>{esc(J['stepsTitle'])}</h2><ol>{''.join(f'<li>{esc(x)}</li>' for x in J['steps'])}</ol></section>
+  <div class="card app">
+    <img src="icon.png" alt="">
+    <div><h2>{esc(c['appTitle'])}</h2><p>{esc(c['appText'])}</p></div>
+    <a class="cta" href="https://apps.apple.com/app/id1586378254">{esc(p['appCta'])}</a>
+  </div>
+  <footer>{' · '.join(f'<a href="{a}">{esc(b)}</a>' for a, b in links)}</footer>
+</main>
+</body>
+</html>
+'''
+    css = '''  .places { list-style:none; } .places li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 14px; align-items:center; padding:10px 0; border-top:1px solid var(--line); } .places li:first-child { border:0; }
+  .places a { font-weight:600; min-height:32px; display:flex; align-items:center; } .places span { grid-column:1; font-size:15px; } .places strong { grid-column:2; grid-row:1/3; text-align:right; font-variant-numeric:tabular-nums; } .more { margin-top:16px; } .two { align-items:start; }
+</style>'''
+    render('guide.template.html', v, J['slug'], frame(body, css))
+
 def build_homes():
     files = {l: p['home'] for l, p in P.items()}
     block = lambda rows: '\n'.join(f'<div><h3>{html.escape(a)}</h3><p>{html.escape(b)}</p></div>' for a, b in rows)
@@ -191,10 +250,10 @@ def build_homes():
         render('home.template.html', v, p['home'])
 
 def build_sitemap():
-    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, M) for x in d.values()]
+    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, M, S) for x in d.values()] + [J['slug']]
     rows = ''.join(f'  <url><loc>{BASE}{"" if f == "index.html" else f}</loc></url>\n' for f in pages)
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n')
 
 if __name__ == '__main__':
-    build_timers(); build_calcs(); build_guides(); build_pocketmoney(); build_homes(); build_sitemap()
+    build_timers(); build_calcs(); build_guides(); build_pocketmoney(); build_sheets(); build_jobs(); build_homes(); build_sitemap()
     print('ok')
