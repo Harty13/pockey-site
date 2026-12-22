@@ -1,0 +1,42 @@
+<main>
+  <h1>{{h1}}</h1>
+  <p class="lead">{{lead}}</p>
+  <div class="make">
+    <section class="card form">
+      <h2>{{fieldsTitle}}</h2>
+      <label>{{name}}<input data-to="name" autocomplete="off" maxlength="40"></label>
+      <label>{{who}}<input data-to="who" autocomplete="off" maxlength="40"></label>
+      <label>{{rate}}<input data-to="rate" autocomplete="off" maxlength="16"></label>
+      <label>{{org}}<input data-to="org" autocomplete="off" maxlength="50" placeholder="{{orgHint}}"></label>
+      <button class="primary" id="print" type="button">{{printText}}</button>
+      <a class="plain" href="{{pdf}}" download>{{blank}}</a>
+      <p class="note">{{private}}</p>
+    </section>
+    <div class="paper"><article class="sheet" aria-label="{{sheet}}">
+      <header><div><p class="st">{{sheet}}</p><p class="so" data-show="org"></p></div>
+        <dl><div><dt>{{name}}</dt><dd data-show="name"></dd></div><div><dt>{{who}}</dt><dd data-show="who"></dd></div><div><dt>{{rate}}</dt><dd data-show="rate"></dd></div></dl></header>
+      <table><thead><tr>{{heads}}</tr></thead><tbody>{{rowsHtml}}</tbody></table>
+      <div class="sum"><div><span>{{sign}}</span></div><div><span>{{total}}</span></div></div>
+      <footer><div><strong>{{footTitle}}</strong><br>{{foot}}</div>{{qr}}</footer>
+    </article></div>
+  </div>
+  <div class="two">
+    <section class="card"><h2>{{howTitle}}</h2><ol>{{howHtml}}</ol></section>
+    <section class="card"><h2>{{orgTitle}}</h2><p>{{orgText}}</p></section>
+  </div>
+  <div class="card app">
+    <img src="icon.png" alt="">
+    <div><h2>{{appTitle}}</h2><p>{{appText}}</p></div>
+    <a class="cta" href="https://apps.apple.com/app/id1586378254">{{appCta}}</a>
+  </div>
+  <footer>{{footer}}</footer>
+</main>
+<script>
+document.querySelectorAll('[data-to]').forEach(i => {
+  const show = () => document.querySelector('[data-show=' + i.dataset.to + ']').textContent = i.value.trim();
+  i.addEventListener('input', show); show();
+});
+document.getElementById('print').addEventListener('click', () => print());
+</script>
+</body>
+</html>
