@@ -80,7 +80,7 @@
   .sheet footer { margin:0; font-size:1em; display:flex; justify-content:space-between; align-items:center; gap:2em; } .sheet footer svg { width:6em; height:6em; flex:none; }
   @media print { @page { size:210mm 297mm; margin:0; } html,body { background:#fff; min-height:0; } main { padding:0; max-width:none; } main > :not(.make), .form { display:none !important; } .make { display:block; } .paper { width:210mm; } .sheet { border-radius:0; height:297mm; aspect-ratio:auto; -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
   .form fieldset { border:0; display:grid; gap:12px; min-width:0; } .form legend { font-weight:700; padding:0; margin-bottom:8px; } .job { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:10px; padding-bottom:14px; border-bottom:1px solid var(--line); } #jobs { display:grid; gap:14px; }
-  .job input { min-width:0; } .job .remove { grid-column:1/-1; } .form .quiet { min-height:44px; background:rgba(255,255,255,.16); border-radius:12px; font-weight:600; } .form [hidden] { display:none; }
+  .job input { min-width:0; } .form input[type=date] { -webkit-appearance:none; appearance:none; width:100%; height:48px; text-align:left; } .form input::-webkit-date-and-time-value { text-align:left; } .job .remove { grid-column:1/-1; } .form .quiet { min-height:44px; background:rgba(255,255,255,.16); border-radius:12px; font-weight:600; } .form [hidden] { display:none; }
   .receipt header { grid-template-columns:1fr 17em; align-items:end; } .receipt .who { display:grid; grid-template-columns:1fr 1fr; gap:0 3em; margin-bottom:2em; } .receipt .who dl div { grid-template-columns:6em 1fr; } .receipt header dl div { grid-template-columns:5.5em 1fr; } .receipt dd { white-space:normal; overflow-wrap:anywhere; }
   .receipt table { flex:1; } .receipt th:nth-child(n) { width:17%; } .receipt th:nth-child(2) { width:35%; } .receipt th:nth-child(3) { width:13%; } .receipt td { overflow:hidden; height:2.6em; font-weight:400; } .receipt td:last-child { font-weight:600; } .receipt th:nth-child(n+3),.receipt td:nth-child(n+3) { text-align:right; font-variant-numeric:tabular-nums; }
   .receipt .totalrow { display:grid; grid-template-columns:1fr auto; gap:1em; align-items:center; margin-top:1.2em; padding:.9em 1em; background:#f6e9ee; font-weight:700; border-radius:.5em; min-height:4.2em; } .receipt .totalrow output { font-size:1.7em; font-variant-numeric:tabular-nums; }
@@ -125,7 +125,8 @@
 const T = {"locale": "de-DE", "receipt": "Quittung", "invoice": "Rechnung", "paidBy": "Bezahlt mit", "payTo": "Zahlbar an", "payReceipt": "Bar", "payInvoice": ""}, $ = id => document.getElementById(id), list = $('jobs'), first = list.firstElementChild.cloneNode(true);
 const number = (x, min, max) => x.toLocaleString($('cur').value === 'CHF' ? 'de-CH' : T.locale, { minimumFractionDigits: min, maximumFractionDigits: max });
 const money = x => { const c = $('cur').value, n = number(x, 2, 2); return c === '€' ? n + '\u00a0€' : c === 'CHF' ? 'CHF\u00a0' + n : c + n; };
-const day = v => v ? new Date(v + 'T12:00').toLocaleDateString(T.locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+// Browsers without a date picker let people type the date, then it stays as typed.
+const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T12:00').toLocaleDateString(T.locale, { day: 'numeric', month: 'short', year: 'numeric' }) : v.trim();
 function show() {
   const receipt = $('kind').value === 'receipt';
   $('sKind').textContent = receipt ? T.receipt : T.invoice;

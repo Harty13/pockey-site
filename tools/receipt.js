@@ -1,7 +1,8 @@
 , $ = id => document.getElementById(id), list = $('jobs'), first = list.firstElementChild.cloneNode(true);
 const number = (x, min, max) => x.toLocaleString($('cur').value === 'CHF' ? 'de-CH' : T.locale, { minimumFractionDigits: min, maximumFractionDigits: max });
 const money = x => { const c = $('cur').value, n = number(x, 2, 2); return c === '€' ? n + '\u00a0€' : c === 'CHF' ? 'CHF\u00a0' + n : c + n; };
-const day = v => v ? new Date(v + 'T12:00').toLocaleDateString(T.locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+// Browsers without a date picker let people type the date, then it stays as typed.
+const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T12:00').toLocaleDateString(T.locale, { day: 'numeric', month: 'short', year: 'numeric' }) : v.trim();
 function show() {
   const receipt = $('kind').value === 'receipt';
   $('sKind').textContent = receipt ? T.receipt : T.invoice;
