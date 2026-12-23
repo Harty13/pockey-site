@@ -7,6 +7,8 @@ from pocketmoney import M
 from homes import H
 from jobs import S, J
 from printables import CH, PL
+import printables_more
+CH.update(printables_more.CH); PL.update(printables_more.PL)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://pockeyapp.com/'
 P = {
@@ -241,13 +243,12 @@ def printable(texts, form, sheet, script):
     """One fill-in-and-print page per language: a form next to a sheet that prints as one page."""
     esc = html.escape
     css = (ROOT / 'tools' / 'sheet.css').read_text().replace('</style>\n', '') + (ROOT / 'tools' / 'printables.css').read_text()
-    files = {l: t['slug'] for l, t in texts.items()}
+    files = {l: texts[l]['slug'] for l in P if l in texts}
     for l, t in texts.items():
         p, c = P[l], C[l]
-        other = next(x for x in texts if x != l)
         width, height = t['size'].split()
         ld = {'@context':'https://schema.org','@type':'WebPage','name':t['h1'],'description':t['desc'],'inLanguage':l,'url':BASE+t['slug'],'dateModified':'2026-12-23'}
-        links = [t['link']] + [(x[l]['slug'], x[l]['h1']) for x in (CH, PL, S) if x is not texts] + [(p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        links = [t.get('link', (c['slug'], c['h1']))] + [(x[l]['slug'], x[l]['h1']) for x in (CH, PL, S) if x is not texts and l in x] + [(p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
         body = f'''<main>
   <h1>{esc(t['h1'])}</h1>
   <p class="lead">{esc(t['lead'])}</p>
@@ -269,7 +270,7 @@ def printable(texts, form, sheet, script):
     <div><h2>{esc(c['appTitle'])}</h2><p>{esc(c['appText'])}</p></div>
     <a class="cta" href="https://apps.apple.com/app/id1586378254">{esc(p['appCta'])}</a>
   </div>
-  <footer>{' · '.join(f'<a href="{a}">{esc(b)}</a>' for a, b in links)}<br><a href="{t_other(texts, other)}" hreflang="{other}" lang="{other}">{esc(t['other'])}</a></footer>
+  <footer>{' · '.join(f'<a href="{a}">{esc(b)}</a>' for a, b in links)}<br>{languages(files, l)}</footer>
 </main>
 <script>
 {script(l, t)}
@@ -279,16 +280,13 @@ document.getElementById('print').addEventListener('click', () => print());
 </html>
 '''
         v = dict(title=esc(t['title']), desc=esc(t['desc']), slug=t['slug'], lang=l, base=BASE, jsonld=json.dumps(ld, ensure_ascii=False), ratio=t['ratio'], size=t['size'], width=width, height=height,
-                 alternates=alternates({'en': files['en'], 'de': files['de']}))
+                 alternates=alternates(files))
         render('guide.template.html', v, t['slug'], frame(body, css))
-
-def t_other(texts, l):
-    return texts[l]['slug']
 
 def build_challenge():
     esc = html.escape
     def form(l, t):
-        options = ''.join(f'<option{" selected" if x == t["cur"] else ""}>{x}</option>' for x in ('€', 'CHF', '$', '£'))
+        options = ''.join(f'<option{" selected" if x == t["cur"] else ""}>{x}</option>' for x in ('€', 'CHF', '$', '£', 'R$'))
         return f'''<label>{esc(t['goal'])}<input id="goal" autocomplete="off" maxlength="40" value="{esc(t['goalV'])}"></label>
       <div class="pair"><label>{esc(t['amount'])}<input id="amount" type="number" inputmode="decimal" min="10" max="99999" step="any" value="260"></label><label>{esc(t['currency'])}<select id="cur">{options}</select></label></div>
       <label>{esc(t['weeks'])}<select id="weeks"><option>12</option><option>26</option><option selected>52</option></select></label>
