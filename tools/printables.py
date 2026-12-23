@@ -29,7 +29,7 @@ PL = {
   title='Ämtliplan und Putzplan für Kinder: Vorlage zum Ausdrucken, gratis',
   desc='Gratis-Vorlage für einen Ämtliplan: Namen und Ämtli eintragen, ausdrucken, abhaken. Ein Blatt pro Woche, für Kinder und Jugendliche. Ohne Anmeldung.',
   h1='Ämtliplan zum Ausdrucken', lead='Trag ein, wer welches Ämtli macht, und druck den Plan aus. Ein Blatt reicht für eine Woche.',
-  fieldsTitle='Ämtli und Namen', chore='Ämtli', who='Wer', rows=[('Tisch decken', ''), ('Geschirrspüler ausräumen', ''), ('Abfall rausbringen', ''), ('Haustier füttern', ''), ('Zimmer aufräumen', ''), ('Staubsaugen', ''), ('', ''), ('', '')],
+  fieldsTitle='Ämtli und Namen', chore='Ämtli', who='Wer', rows=[('Tisch decken', ''), ('Geschirr ausräumen', ''), ('Abfall rausbringen', ''), ('Haustier füttern', ''), ('Zimmer aufräumen', ''), ('Staubsaugen', ''), ('', ''), ('', '')],
   printText='Drucken oder als PDF sichern', blank='Leeren Plan als PDF laden', private='Was du eingibst, bleibt auf deinem Gerät.',
   sheet='Ämtliplan', week='Woche vom', days=['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], extra='Extra-Jobs mit Lohn',
   footTitle='Extra-Jobs?', foot='Rasen mähen, Auto waschen: Die Gratis-App Pockey für iPhone zählt Zeit und Lohn. Ohne iPhone: pockeyapp.com',
