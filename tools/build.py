@@ -8,6 +8,7 @@ from homes import H
 from jobs import S, J
 from printables import CH, PL
 import printables_more
+from receipts import R
 CH.update(printables_more.CH); PL.update(printables_more.PL)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://pockeyapp.com/'
@@ -125,7 +126,7 @@ def build_calcs():
         render('calc.template.html', v, c['slug'])
 
 def guide_link(l):
-    return [(x[l]['slug'], x[l]['h1']) for x in (G, M, S, CH, PL) if l in x] + ([(J['slug'], J['h1'])] if l == 'de' else [])
+    return [(x[l]['slug'], x[l]['h1']) for x in (G, M, S, R, CH, PL) if l in x] + ([(J['slug'], J['h1'])] if l == 'de' else [])
 
 def build_guides():
     esc = html.escape
@@ -195,7 +196,7 @@ def build_sheets():
         other = next(x for x in S if x != l)
         width, height = s['size'].split()
         ld = {'@context':'https://schema.org','@type':'WebPage','name':s['h1'],'description':s['desc'],'inLanguage':l,'url':BASE+s['slug'],'dateModified':'2026-12-22'}
-        links = s['links'] + [(c['slug'], c['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        links = s['links'] + [(R[l]['slug'], R[l]['h1']), (c['slug'], c['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
         cells = '<tr>' + '<td></td>' * (len(s['cols']) - 1) + '<td><span class="box"></span></td></tr>'
         v = {k: esc(x) for k, x in s.items() if isinstance(x, str)}
         v.update(lang=l, base=BASE, width=width, height=height, alternates=alternates({x: y['slug'] for x, y in S.items()}).replace('hreflang="x-default" href="' + BASE + S['de']['slug'], 'hreflang="x-default" href="' + BASE + S['en']['slug']),
@@ -239,16 +240,16 @@ def build_jobs():
 </style>'''
     render('guide.template.html', v, J['slug'], frame(body, css))
 
-def printable(texts, form, sheet, script):
+def printable(texts, form, sheet, script, extra='printables.css'):
     """One fill-in-and-print page per language: a form next to a sheet that prints as one page."""
     esc = html.escape
-    css = (ROOT / 'tools' / 'sheet.css').read_text().replace('</style>\n', '') + (ROOT / 'tools' / 'printables.css').read_text()
+    css = (ROOT / 'tools' / 'sheet.css').read_text().replace('</style>\n', '') + (ROOT / 'tools' / extra).read_text()
     files = {l: texts[l]['slug'] for l in P if l in texts}
     for l, t in texts.items():
         p, c = P[l], C[l]
         width, height = t['size'].split()
         ld = {'@context':'https://schema.org','@type':'WebPage','name':t['h1'],'description':t['desc'],'inLanguage':l,'url':BASE+t['slug'],'dateModified':'2026-12-23'}
-        links = [t.get('link', (c['slug'], c['h1']))] + [(x[l]['slug'], x[l]['h1']) for x in (CH, PL, S) if x is not texts and l in x] + [(p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        links = [t.get('link', (c['slug'], c['h1']))] + [(x[l]['slug'], x[l]['h1']) for x in (CH, PL, S, R) if x is not texts and l in x] + [(p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
         body = f'''<main>
   <h1>{esc(t['h1'])}</h1>
   <p class="lead">{esc(t['lead'])}</p>
@@ -319,6 +320,32 @@ def build_plan():
 });'''
     printable(PL, form, sheet, script)
 
+def build_receipt():
+    esc = html.escape
+    def form(l, t):
+        text = lambda k, more='': f'<label>{esc(t[k])}<input data-to="{k}" autocomplete="off" maxlength="60"{more}></label>'
+        options = ''.join(f'<option{" selected" if x == t["cur"] else ""}>{x}</option>' for x in ('€', 'CHF', '$', '£'))
+        field = lambda k, more: f'<label>{esc(t[k])}<input data-k="{k}" autocomplete="off" {more}></label>'
+        job = (field('date', 'type="date"') + field('what', f'maxlength="30" value="{esc(t["whatV"])}"') + field('hours', 'type="number" inputmode="decimal" min="0" max="999" step="any" value="3"')
+               + field('rate', f'type="number" inputmode="decimal" min="0" max="9999" step="any" value="{t["rate0"]}"') + f'<button class="quiet remove" type="button">{esc(t["remove"])}</button>')
+        return f'''<div class="job"><label>{esc(t['kind'])}<select id="kind"><option value="receipt">{esc(t['receipt'])}</option><option value="invoice">{esc(t['invoice'])}</option></select></label><label>{esc(t['currency'])}<select id="cur">{options}</select></label></div>
+      {text('fromName')}{text('fromAddress')}{text('toName')}{text('kids')}
+      <fieldset><legend>{esc(t['jobs'])}</legend><div id="jobs"><div class="job">{job}</div></div><button class="quiet" id="add" type="button">{esc(t['add'])}</button></fieldset>
+      <label><span id="payLabel"></span><input id="pay" data-to="pay" autocomplete="off" maxlength="60" value="{esc(t['payReceipt'])}"></label>
+      <div class="job"><label>{esc(t['issued'])}<input type="date" data-to="issued"></label><label>{esc(t['number'])}<input data-to="number" autocomplete="off" maxlength="12"></label></div>'''
+    def sheet(l, t):
+        line = lambda k, label=None: f'<div><dt>{esc(label or t[k])}</dt><dd id="s-{k}"></dd></div>'
+        heads = ''.join(f'<th scope="col">{esc(t[k])}</th>' for k in ('date', 'what', 'hours', 'rate', 'amount'))
+        return f'''<article class="sheet receipt" aria-label="{esc(t['receipt'])}"><header><p class="st" id="sKind"></p><dl>{line('number')}{line('issued')}</dl></header>
+      <div class="who"><dl>{line('fromName')}{line('fromAddress', t['address'])}</dl><dl>{line('toName')}{line('kids')}</dl></div>
+      <table><thead><tr>{heads}</tr></thead><tbody id="sRows">{('<tr>' + '<td></td>' * 5 + '</tr>') * 10}</tbody></table>
+      <div class="totalrow"><span>{esc(t['total'])}</span><output id="sTotal"></output></div>
+      <div class="end"><dl><div><dt id="sPay"></dt><dd id="s-pay"></dd></div></dl><div class="signs">{esc(t['sign'])}</div></div></article>'''
+    def script(l, t):
+        texts = json.dumps({k: t[k] for k in ('locale', 'receipt', 'invoice', 'paidBy', 'payTo', 'payReceipt', 'payInvoice')}, ensure_ascii=False)
+        return 'const T = ' + texts + (ROOT / 'tools' / 'receipt.js').read_text()
+    printable(R, form, sheet, script, 'receipt.css')
+
 def build_homes():
     files = {l: p['home'] for l, p in P.items()}
     block = lambda rows: '\n'.join(f'<div><h3>{html.escape(a)}</h3><p>{html.escape(b)}</p></div>' for a, b in rows)
@@ -333,10 +360,10 @@ def build_homes():
         render('home.template.html', v, p['home'])
 
 def build_sitemap():
-    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, M, S, CH, PL) for x in d.values()] + [J['slug']]
+    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, M, S, R, CH, PL) for x in d.values()] + [J['slug']]
     rows = ''.join(f'  <url><loc>{BASE}{"" if f == "index.html" else f}</loc></url>\n' for f in pages)
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n')
 
 if __name__ == '__main__':
-    build_timers(); build_calcs(); build_guides(); build_pocketmoney(); build_sheets(); build_jobs(); build_challenge(); build_plan(); build_homes(); build_sitemap()
+    build_timers(); build_calcs(); build_guides(); build_pocketmoney(); build_sheets(); build_jobs(); build_challenge(); build_plan(); build_receipt(); build_homes(); build_sitemap()
     print('ok')
