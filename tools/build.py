@@ -6,6 +6,7 @@ from guides import G
 from pocketmoney import M
 from homes import H
 from jobs import S, J
+from printables import CH, PL
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://pockeyapp.com/'
 P = {
@@ -122,7 +123,7 @@ def build_calcs():
         render('calc.template.html', v, c['slug'])
 
 def guide_link(l):
-    return [(x[l]['slug'], x[l]['h1']) for x in (G, M, S) if l in x] + ([(J['slug'], J['h1'])] if l == 'de' else [])
+    return [(x[l]['slug'], x[l]['h1']) for x in (G, M, S, CH, PL) if l in x] + ([(J['slug'], J['h1'])] if l == 'de' else [])
 
 def build_guides():
     esc = html.escape
@@ -134,7 +135,7 @@ def build_guides():
         for name, cur, rows, note in g['tables']:
             items = ''.join(f'<li><span>{esc(a)}</span><strong>{esc(b)}</strong><a href="{c["slug"]}?rate={r}&amp;cur={cur}" rel="nofollow" aria-label="{esc(g["try_"])}: {esc(a)}, {esc(b)}">{esc(g["try_"])}</a></li>' for a, b, r in rows)
             tables += f'<section class="card"><h2>{esc(name)}</h2><ul class="rates">{items}</ul><p class="note">{note}</p></section>'
-        links = [(c['slug'], c['h1']), (M[l]['slug'], M[l]['h1']), (S[l]['slug'], S[l]['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        links = [(c['slug'], c['h1']), (M[l]['slug'], M[l]['h1']), (CH[l]['slug'], CH[l]['h1']), (PL[l]['slug'], PL[l]['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
         v = {k: esc(x) for k, x in g.items() if isinstance(x, str)}
         v.update(lang=l, base=BASE, alternates='', jsonld=json.dumps(ld, ensure_ascii=False), tables=tables, calcSlug=c['slug'], calcName=esc(c['h1']),
                  facts=''.join(f'<dt>{esc(a)}</dt><dd>{esc(b)}</dd>' for a, b in g['facts']), steps=''.join(f'<li>{esc(x)}</li>' for x in g['steps']),
@@ -169,7 +170,7 @@ def build_pocketmoney():
                 items += f'<li><button type="button" data-m="{x:g}" data-cur="{cur}">{row}</button></li>' if x else f'<li><div>{row}</div></li>'
             hint = f'<p class="note hint">{esc(m["use"])}</p>' if any(x for *_, x in rows) else ''
             tables += f'<section class="card"><h2>{esc(name)}</h2>{hint}<ul class="ages">{items}</ul><p class="note">{note}</p></section>'
-        links = [(G[l]['slug'], G[l]['h1']), (c['slug'], c['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        links = [(CH[l]['slug'], CH[l]['h1']), (PL[l]['slug'], PL[l]['h1']), (G[l]['slug'], G[l]['h1']), (c['slug'], c['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
         v = {k: esc(x) for k, x in m.items() if isinstance(x, str)}
         first = next(x for x in m['tables'][0][2] if x[0].endswith('12') or x[0].startswith('12'))
         v.update(base=BASE, alternates='', jsonld=json.dumps(ld, ensure_ascii=False), js=json.dumps(m['js'], ensure_ascii=False), tables=tables, cur0=m['tables'][0][1], m0=f'{first[2]:g}',
@@ -236,6 +237,90 @@ def build_jobs():
 </style>'''
     render('guide.template.html', v, J['slug'], frame(body, css))
 
+def printable(texts, form, sheet, script):
+    """One fill-in-and-print page per language: a form next to a sheet that prints as one page."""
+    esc = html.escape
+    css = (ROOT / 'tools' / 'sheet.css').read_text().replace('</style>\n', '') + (ROOT / 'tools' / 'printables.css').read_text()
+    files = {l: t['slug'] for l, t in texts.items()}
+    for l, t in texts.items():
+        p, c = P[l], C[l]
+        other = next(x for x in texts if x != l)
+        width, height = t['size'].split()
+        ld = {'@context':'https://schema.org','@type':'WebPage','name':t['h1'],'description':t['desc'],'inLanguage':l,'url':BASE+t['slug'],'dateModified':'2026-12-23'}
+        links = [t['link']] + [(x[l]['slug'], x[l]['h1']) for x in (CH, PL, S) if x is not texts] + [(p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        body = f'''<main>
+  <h1>{esc(t['h1'])}</h1>
+  <p class="lead">{esc(t['lead'])}</p>
+  <div class="make">
+    <section class="card form"><h2>{esc(t['fieldsTitle'])}</h2>
+      {form(l, t)}
+      <button class="primary" id="print" type="button">{esc(t['printText'])}</button>
+      <a class="plain" href="{t['pdf']}" download>{esc(t['blank'])}</a>
+      <p class="note">{esc(t['private'])}</p>
+    </section>
+    <div class="paper">{sheet(l, t).replace('</article>', f'<footer><div><strong>{esc(t["footTitle"])}</strong><br>{esc(t["foot"])}</div>{(ROOT / "tools" / f"qr-{l}.svg").read_text().replace("<svg", '<svg aria-hidden="true"', 1)}</footer></article>')}</div>
+  </div>
+  <div class="two">
+    <section class="card"><h2>{esc(t['howTitle'])}</h2><ol>{''.join(f'<li>{esc(x)}</li>' for x in t['how'])}</ol></section>
+    <section class="card"><h2>{esc(t['tipTitle'])}</h2><p>{t['tip']}</p></section>
+  </div>
+  <div class="card app">
+    <img src="icon.png" alt="">
+    <div><h2>{esc(c['appTitle'])}</h2><p>{esc(c['appText'])}</p></div>
+    <a class="cta" href="https://apps.apple.com/app/id1586378254">{esc(p['appCta'])}</a>
+  </div>
+  <footer>{' · '.join(f'<a href="{a}">{esc(b)}</a>' for a, b in links)}<br><a href="{t_other(texts, other)}" hreflang="{other}" lang="{other}">{esc(t['other'])}</a></footer>
+</main>
+<script>
+{script(l, t)}
+document.getElementById('print').addEventListener('click', () => print());
+</script>
+</body>
+</html>
+'''
+        v = dict(title=esc(t['title']), desc=esc(t['desc']), slug=t['slug'], lang=l, base=BASE, jsonld=json.dumps(ld, ensure_ascii=False), ratio=t['ratio'], size=t['size'], width=width, height=height,
+                 alternates=alternates({'en': files['en'], 'de': files['de']}))
+        render('guide.template.html', v, t['slug'], frame(body, css))
+
+def t_other(texts, l):
+    return texts[l]['slug']
+
+def build_challenge():
+    esc = html.escape
+    def form(l, t):
+        options = ''.join(f'<option{" selected" if x == t["cur"] else ""}>{x}</option>' for x in ('€', 'CHF', '$', '£'))
+        return f'''<label>{esc(t['goal'])}<input id="goal" autocomplete="off" maxlength="40" value="{esc(t['goalV'])}"></label>
+      <div class="pair"><label>{esc(t['amount'])}<input id="amount" type="number" inputmode="decimal" min="10" max="99999" step="any" value="260"></label><label>{esc(t['currency'])}<select id="cur">{options}</select></label></div>
+      <label>{esc(t['weeks'])}<select id="weeks"><option>12</option><option>26</option><option selected>52</option></select></label>
+      <label>{esc(t['mode'])}<select id="mode"><option value="equal">{esc(t['equal'])}</option><option value="rising">{esc(t['rising'])}</option></select></label>
+      <p id="bad" role="alert"></p>'''
+    def sheet(l, t):
+        return f'''<article class="sheet challenge" aria-label="{esc(t['sheet'])}"><header><div><p class="st" id="sTitle"></p><p class="so" id="sPer"></p></div>
+        <dl><div><dt>{esc(t['total'])}</dt><dd id="sTotal"></dd></div><div><dt>{esc(t['name'])}</dt><dd></dd></div><div><dt>{esc(t['start'])}</dt><dd></dd></div></dl></header>
+      <ol class="boxes" id="boxes"></ol></article>'''
+    def script(l, t):
+        texts = json.dumps({k: t[k] for k in ('locale', 'sheet', 'per', 'same', 'sameExact', 'bad')}, ensure_ascii=False)
+        return 'const T = ' + texts + (ROOT / 'tools' / 'challenge.js').read_text()
+    printable(CH, form, sheet, script)
+
+def build_plan():
+    esc = html.escape
+    def form(l, t):
+        rows = ''.join(f'<div><input data-to="c{i}" aria-label="{esc(t["chore"])} {i + 1}" autocomplete="off" maxlength="34" value="{esc(a)}"><input data-to="w{i}" aria-label="{esc(t["who"])} {i + 1}" autocomplete="off" maxlength="16" value="{esc(b)}"></div>' for i, (a, b) in enumerate(t['rows']))
+        return f'<div class="rowsf"><div class="hd"><span>{esc(t["chore"])}</span><span>{esc(t["who"])}</span></div>{rows}</div>'
+    def sheet(l, t):
+        heads = ''.join(f'<th scope="col">{esc(x)}</th>' for x in [t['chore'], t['who'], *t['days']])
+        ticks = '<td><span class="box"></span></td>' * 7
+        rows = ''.join(f'<tr><td data-show="c{i}"></td><td data-show="w{i}"></td>{ticks}</tr>' for i in range(len(t['rows'])))
+        return f'''<article class="sheet plan" aria-label="{esc(t['sheet'])}"><header><p class="st">{esc(t['sheet'])}</p><dl><div><dt>{esc(t['week'])}</dt><dd></dd></div></dl></header>
+      <table><thead><tr>{heads}</tr></thead><tbody>{rows}<tr class="ex"><td>{esc(t['extra'])}</td><td></td>{'<td></td>' * 7}</tr></tbody></table></article>'''
+    def script(l, t):
+        return '''document.querySelectorAll('[data-to]').forEach(i => {
+  const show = () => document.querySelector('[data-show=' + i.dataset.to + ']').textContent = i.value.trim();
+  i.addEventListener('input', show); show();
+});'''
+    printable(PL, form, sheet, script)
+
 def build_homes():
     files = {l: p['home'] for l, p in P.items()}
     block = lambda rows: '\n'.join(f'<div><h3>{html.escape(a)}</h3><p>{html.escape(b)}</p></div>' for a, b in rows)
@@ -250,10 +335,10 @@ def build_homes():
         render('home.template.html', v, p['home'])
 
 def build_sitemap():
-    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, M, S) for x in d.values()] + [J['slug']]
+    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, M, S, CH, PL) for x in d.values()] + [J['slug']]
     rows = ''.join(f'  <url><loc>{BASE}{"" if f == "index.html" else f}</loc></url>\n' for f in pages)
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n')
 
 if __name__ == '__main__':
-    build_timers(); build_calcs(); build_guides(); build_pocketmoney(); build_sheets(); build_jobs(); build_homes(); build_sitemap()
+    build_timers(); build_calcs(); build_guides(); build_pocketmoney(); build_sheets(); build_jobs(); build_challenge(); build_plan(); build_homes(); build_sitemap()
     print('ok')
