@@ -13,7 +13,7 @@ function show() {
   if (!ok) return;
   const p = parts(total, n, rising), whole = p.every(x => x % 1 === 0);
   const number = (x, d) => x.toLocaleString(cur === 'CHF' ? 'de-CH' : T.locale, { minimumFractionDigits: d, maximumFractionDigits: d });
-  const money = (x, d) => cur === '€' ? number(x, d) + ' €' : cur === 'CHF' ? 'CHF ' + number(x, d) : cur + number(x, d);
+  const money = (x, d) => cur === '€' ? (T.locale === 'nl-NL' ? '€\u00a0' + number(x, d) : number(x, d) + ' €') : cur === 'CHF' ? 'CHF ' + number(x, d) : cur === 'R$' ? 'R$\u00a0' + number(x, d) : cur + number(x, d);
   const digits = x => whole && x % 1 === 0 ? 0 : 2, avg = total / n;
   const goal = $('goal').value.trim();
   $('sTitle').textContent = goal || T.sheet;
