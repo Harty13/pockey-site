@@ -13,7 +13,7 @@ G = {
   tables=[('Schweiz', 'CHF', [('13 bis 15 Jahre', '8–12 Franken', 10), ('16 bis 25 Jahre', '13–18 Franken', 15)],
      f'Empfehlung des Schweizerischen Roten Kreuzes für zwei Kinder, <a href="{SRK}">Merkblatt vom Mai 2026</a>. Manche Ratgeber nennen noch ältere, tiefere Ansätze.'),
     ('Deutschland', 'EUR', [('Mindestlohn ab 1. Januar 2027', '14,60 Euro', 14.6), ('Durchschnitt, angestellt', '18,25 Euro', 18.25)],
-     f'Angaben der <a href="{DIHK}">DIHK</a> und des <a href="{QUITT}">Haushaltshilfe-Reports 2026 von quitt</a>, beides brutto. Bis Ende 2026 liegt der Mindestlohn bei 13,90 Euro. Im Minijob sind 2027 durchschnittlich 633 Euro im Monat möglich. Für Jugendliche unter 18 ohne abgeschlossene Ausbildung <a href="{MILOG}">gilt er nicht</a>, dort ist der Lohn Absprache.')],
+     f'Angaben der <a href="{DIHK}">DIHK</a> und des <a href="{QUITT}">Haushaltshilfe-Reports 2026 von quitt</a>, beides brutto. Bis Ende 2026 liegt der Mindestlohn bei 13,90 Euro. Im Minijob sind 2027 im Schnitt bis zu 633 Euro im Monat erlaubt. Für Jugendliche unter 18 ohne abgeschlossene Ausbildung <a href="{MILOG}">gilt er nicht</a>, dort ist der Lohn Absprache.')],
   facts=[('Drittes Kind', 'Das Rote Kreuz empfiehlt 2 Franken mehr pro Stunde. Mehr als drei Kinder soll eine Person nicht hüten.'),
     ('Fahrt', 'Fahrkosten bezahlen die Eltern zusätzlich.'),
     ('Nach 22 Uhr', 'Es soll möglich sein, vor Ort zu schlafen. Für eine Übernachtung sind mindestens 50 Franken pauschal empfohlen.'),
