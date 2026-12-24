@@ -1,19 +1,19 @@
-"""Texts of the rate guides. Every figure was read at its source on 20 December 2026. Check them again once a year."""
+"""Texts of the rate guides. Every figure was read at its source on 20 December 2026, the German minimum wage for 2027 on 24 December. Check them again once a year."""
 SRK = 'https://www.srk-bern.ch/sites/default/files/2026-05/RZ_BIL_Babysitting_Merkblatt_A4_DE_2026-05.pdf'
 QUITT = 'https://go-quitt.de/en/what-is-an-appropriate-hourly-wage-for-babysitters/'
-MINI = 'https://magazin.minijob-zentrale.de/kinderbetreuung-suchen/'
+DIHK = 'https://www.dihk.de/de/serviceportal/fuer-gewerbetreibende-unternehmer/recht-regeln-und-sicherheit/mindestlohn-und-minijobs-lohnabrechnung-ab-januar-anpassen--194616'
 MILOG = 'https://www.gesetze-im-internet.de/milog/__22.html'
 CARE = 'https://www.care.com/c/how-much-does-a-babysitter-cost/'
 URBAN = 'https://www.fox5ny.com/money/babysitting-rates-2026-what-parents-should-budget'
 G = {
-'de': dict(slug='babysitter-stundenlohn.html', title='Babysitter-Stundenlohn 2026: Schweiz und Deutschland',
+'de': dict(slug='babysitter-stundenlohn.html', title='Babysitter-Stundenlohn 2027: Schweiz und Deutschland',
   desc='Was kostet Babysitten pro Stunde? Die Tarife des Roten Kreuzes für 13- bis 25-Jährige, übliche Löhne in Deutschland und was bei mehreren Kindern, nachts und für die Fahrt dazukommt.',
-  h1='Was kostet Babysitten pro Stunde?', lead='In der Schweiz empfiehlt das Rote Kreuz 8 bis 18 Franken, je nach Alter. In Deutschland sind für Erwachsene 13,90 bis 18 Euro üblich.',
+  h1='Was kostet Babysitten pro Stunde?', lead='In der Schweiz empfiehlt das Rote Kreuz 8 bis 18 Franken, je nach Alter. In Deutschland verdienen Erwachsene ab 2027 mindestens 14,60 Euro, angestellt sind es im Schnitt gut 18 Euro.',
   updated='Stand: Dezember 2026', try_='Rechnen', calc='Deinen Lohn berechnen', calcText='Trag Beginn, Ende und Stundenlohn ein. Der Rechner zeigt den Betrag, auch über Mitternacht.',
   tables=[('Schweiz', 'CHF', [('13 bis 15 Jahre', '8–12 Franken', 10), ('16 bis 25 Jahre', '13–18 Franken', 15)],
      f'Empfehlung des Schweizerischen Roten Kreuzes für zwei Kinder, <a href="{SRK}">Merkblatt vom Mai 2026</a>. Manche Ratgeber nennen noch ältere, tiefere Ansätze.'),
-    ('Deutschland', 'EUR', [('Üblich im Minijob', '13,90–15 Euro', 14.5), ('Durchschnitt, angestellt', '18,25 Euro', 18.25)],
-     f'Angaben der <a href="{MINI}">Minijob-Zentrale</a> und des <a href="{QUITT}">Haushaltshilfe-Reports 2026 von quitt</a>, beides brutto. 13,90 Euro ist 2026 der Mindestlohn. Für Jugendliche unter 18 ohne abgeschlossene Ausbildung <a href="{MILOG}">gilt er nicht</a>, dort ist der Lohn Absprache.')],
+    ('Deutschland', 'EUR', [('Mindestlohn ab 1. Januar 2027', '14,60 Euro', 14.6), ('Durchschnitt, angestellt', '18,25 Euro', 18.25)],
+     f'Angaben der <a href="{DIHK}">DIHK</a> und des <a href="{QUITT}">Haushaltshilfe-Reports 2026 von quitt</a>, beides brutto. Bis Ende 2026 liegt der Mindestlohn bei 13,90 Euro. Im Minijob sind 2027 durchschnittlich 633 Euro im Monat möglich. Für Jugendliche unter 18 ohne abgeschlossene Ausbildung <a href="{MILOG}">gilt er nicht</a>, dort ist der Lohn Absprache.')],
   facts=[('Drittes Kind', 'Das Rote Kreuz empfiehlt 2 Franken mehr pro Stunde. Mehr als drei Kinder soll eine Person nicht hüten.'),
     ('Fahrt', 'Fahrkosten bezahlen die Eltern zusätzlich.'),
     ('Nach 22 Uhr', 'Es soll möglich sein, vor Ort zu schlafen. Für eine Übernachtung sind mindestens 50 Franken pauschal empfohlen.'),

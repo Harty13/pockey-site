@@ -133,7 +133,7 @@ def build_guides():
     for l, g in G.items():
         p, c = P[l], C[l]
         other = next(x for x in G if x != l)
-        ld = {'@context':'https://schema.org','@type':'Article','headline':g['h1'],'description':g['desc'],'inLanguage':l,'url':BASE+g['slug'],'dateModified':'2026-12-20','image':BASE+'icon.png','author':{'@type':'Organization','name':'Pockey','url':BASE}}
+        ld = {'@context':'https://schema.org','@type':'Article','headline':g['h1'],'description':g['desc'],'inLanguage':l,'url':BASE+g['slug'],'dateModified':'2026-12-24','image':BASE+'icon.png','author':{'@type':'Organization','name':'Pockey','url':BASE}}
         tables = ''
         for name, cur, rows, note in g['tables']:
             items = ''.join(f'<li><span>{esc(a)}</span><strong>{esc(b)}</strong><a href="{c["slug"]}?rate={r}&amp;cur={cur}" rel="nofollow" aria-label="{esc(g["try_"])}: {esc(a)}, {esc(b)}">{esc(g["try_"])}</a></li>' for a, b, r in rows)
