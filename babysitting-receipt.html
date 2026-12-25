@@ -13,6 +13,11 @@
 <link rel="canonical" href="https://pockeyapp.com/babysitting-receipt.html">
 <link rel="alternate" hreflang="en" href="https://pockeyapp.com/babysitting-receipt.html">
 <link rel="alternate" hreflang="de" href="https://pockeyapp.com/babysitter-quittung.html">
+<link rel="alternate" hreflang="fr" href="https://pockeyapp.com/recu-babysitting.html">
+<link rel="alternate" hreflang="it" href="https://pockeyapp.com/ricevuta-babysitter.html">
+<link rel="alternate" hreflang="es" href="https://pockeyapp.com/recibo-canguro.html">
+<link rel="alternate" hreflang="nl" href="https://pockeyapp.com/oppas-kwitantie.html">
+<link rel="alternate" hreflang="pt-BR" href="https://pockeyapp.com/recibo-baba.html">
 <link rel="alternate" hreflang="x-default" href="https://pockeyapp.com/babysitting-receipt.html">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -95,7 +100,7 @@
   <p class="lead">Enter the hours and the hourly rate. The sheet does the math, and you print it or save it as a PDF.</p>
   <div class="make">
     <section class="card form"><h2>Fill in</h2>
-      <div class="job"><label>Type<select id="kind"><option value="receipt">Receipt</option><option value="invoice">Invoice</option></select></label><label>Currency<select id="cur"><option>€</option><option>CHF</option><option selected>$</option><option>£</option></select></label></div>
+      <div class="job"><label>Type<select id="kind"><option value="receipt">Receipt</option><option value="invoice">Invoice</option></select></label><label>Currency<select id="cur"><option>€</option><option>CHF</option><option selected>$</option><option>£</option><option>R$</option></select></label></div>
       <label>Sitter<input data-to="fromName" autocomplete="off" maxlength="60"></label><label>Address of the sitter<input data-to="fromAddress" autocomplete="off" maxlength="60"></label><label>Parents<input data-to="toName" autocomplete="off" maxlength="60"></label><label>Children<input data-to="kids" autocomplete="off" maxlength="60"></label>
       <fieldset><legend>Jobs</legend><div id="jobs"><div class="job"><label>Date<input data-k="date" autocomplete="off" type="date"></label><label>What<input data-k="what" autocomplete="off" maxlength="30" value="Babysitting"></label><label>Hours<input data-k="hours" autocomplete="off" type="number" inputmode="decimal" min="0" max="999" step="any" value="3"></label><label>Hourly rate<input data-k="rate" autocomplete="off" type="number" inputmode="decimal" min="0" max="9999" step="any" value="20"></label><button class="quiet remove" type="button">Remove</button></div></div><button class="quiet" id="add" type="button">Add another day</button></fieldset>
       <label><span id="payLabel"></span><input id="pay" data-to="pay" autocomplete="off" maxlength="60" value="Cash"></label>
@@ -119,14 +124,14 @@
     <div><h2>Never do the math again</h2><p>With the free app Pockey you start a timer when you start working and see what you earn, live. Every job is saved and can be marked as paid.</p></div>
     <a class="cta" href="https://apps.apple.com/app/id1586378254">Get it on the App Store</a>
   </div>
-  <footer><a href="babysitting-pay-calculator.html">Babysitting pay calculator</a> · <a href="savings-challenge.html">Printable savings challenge</a> · <a href="chore-chart.html">Printable chore chart</a> · <a href="babysitting-timesheet.html">Printable time sheet for babysitting and side jobs</a> · <a href="hourly-wage-timer.html">Hourly wage timer</a> · <a href="index.html">About Pockey</a> · <a href="privacy.html">Privacy</a><br><a href="babysitter-quittung.html" hreflang="de" lang="de">Deutsch</a></footer>
+  <footer><a href="babysitting-pay-calculator.html">Babysitting pay calculator</a> · <a href="savings-challenge.html">Printable savings challenge</a> · <a href="chore-chart.html">Printable chore chart</a> · <a href="babysitting-timesheet.html">Printable time sheet for babysitting and side jobs</a> · <a href="hourly-wage-timer.html">Hourly wage timer</a> · <a href="index.html">About Pockey</a> · <a href="privacy.html">Privacy</a><br><a href="babysitter-quittung.html" hreflang="de" lang="de">Deutsch</a> · <a href="recu-babysitting.html" hreflang="fr" lang="fr">Français</a> · <a href="ricevuta-babysitter.html" hreflang="it" lang="it">Italiano</a> · <a href="recibo-canguro.html" hreflang="es" lang="es">Español</a> · <a href="oppas-kwitantie.html" hreflang="nl" lang="nl">Nederlands</a> · <a href="recibo-baba.html" hreflang="pt-BR" lang="pt-BR">Português</a></footer>
 </main>
 <script>
 const T = {"locale": "en-US", "receipt": "Receipt", "invoice": "Invoice", "paidBy": "Paid by", "payTo": "Pay to", "payReceipt": "Cash", "payInvoice": ""}, $ = id => document.getElementById(id), list = $('jobs'), first = list.firstElementChild.cloneNode(true);
 const number = (x, min, max) => x.toLocaleString($('cur').value === 'CHF' ? 'de-CH' : T.locale, { minimumFractionDigits: min, maximumFractionDigits: max });
-const money = x => { const c = $('cur').value, n = number(x, 2, 2); return c === '€' ? n + '\u00a0€' : c === 'CHF' ? 'CHF\u00a0' + n : c + n; };
+const money = x => { const c = $('cur').value, n = number(x, 2, 2); return c === '€' ? (T.locale === 'nl-NL' ? '€\u00a0' + n : n + '\u00a0€') : c === 'CHF' || c === 'R$' ? c + '\u00a0' + n : c + n; };
 // Browsers without a date picker let people type the date, then it stays as typed.
-const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T12:00').toLocaleDateString(T.locale, { day: 'numeric', month: 'short', year: 'numeric' }) : v.trim();
+const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T12:00').toLocaleDateString(T.locale, T.locale === 'pt-BR' ? undefined : { day: 'numeric', month: 'short', year: 'numeric' }) : v.trim();
 function show() {
   const receipt = $('kind').value === 'receipt';
   $('sKind').textContent = receipt ? T.receipt : T.invoice;

@@ -13,6 +13,11 @@
 <link rel="canonical" href="https://pockeyapp.com/babysitter-quittung.html">
 <link rel="alternate" hreflang="en" href="https://pockeyapp.com/babysitting-receipt.html">
 <link rel="alternate" hreflang="de" href="https://pockeyapp.com/babysitter-quittung.html">
+<link rel="alternate" hreflang="fr" href="https://pockeyapp.com/recu-babysitting.html">
+<link rel="alternate" hreflang="it" href="https://pockeyapp.com/ricevuta-babysitter.html">
+<link rel="alternate" hreflang="es" href="https://pockeyapp.com/recibo-canguro.html">
+<link rel="alternate" hreflang="nl" href="https://pockeyapp.com/oppas-kwitantie.html">
+<link rel="alternate" hreflang="pt-BR" href="https://pockeyapp.com/recibo-baba.html">
 <link rel="alternate" hreflang="x-default" href="https://pockeyapp.com/babysitting-receipt.html">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -95,7 +100,7 @@
   <p class="lead">Gib Stunden und Stundenlohn ein. Das Blatt rechnet zusammen, und du druckst es aus oder sicherst es als PDF.</p>
   <div class="make">
     <section class="card form"><h2>Ausfüllen</h2>
-      <div class="job"><label>Art<select id="kind"><option value="receipt">Quittung</option><option value="invoice">Rechnung</option></select></label><label>Währung<select id="cur"><option selected>€</option><option>CHF</option><option>$</option><option>£</option></select></label></div>
+      <div class="job"><label>Art<select id="kind"><option value="receipt">Quittung</option><option value="invoice">Rechnung</option></select></label><label>Währung<select id="cur"><option selected>€</option><option>CHF</option><option>$</option><option>£</option><option>R$</option></select></label></div>
       <label>Babysitter<input data-to="fromName" autocomplete="off" maxlength="60"></label><label>Adresse des Babysitters<input data-to="fromAddress" autocomplete="off" maxlength="60"></label><label>Eltern<input data-to="toName" autocomplete="off" maxlength="60"></label><label>Kinder<input data-to="kids" autocomplete="off" maxlength="60"></label>
       <fieldset><legend>Einsätze</legend><div id="jobs"><div class="job"><label>Datum<input data-k="date" autocomplete="off" type="date"></label><label>Was<input data-k="what" autocomplete="off" maxlength="30" value="Babysitten"></label><label>Stunden<input data-k="hours" autocomplete="off" type="number" inputmode="decimal" min="0" max="999" step="any" value="3"></label><label>Stundenlohn<input data-k="rate" autocomplete="off" type="number" inputmode="decimal" min="0" max="9999" step="any" value="15"></label><button class="quiet remove" type="button">Entfernen</button></div></div><button class="quiet" id="add" type="button">Weiteren Tag hinzufügen</button></fieldset>
       <label><span id="payLabel"></span><input id="pay" data-to="pay" autocomplete="off" maxlength="60" value="Bar"></label>
@@ -119,14 +124,14 @@
     <div><h2>Nie mehr nachrechnen</h2><p>Mit der Gratis-App Pockey startest du beim Arbeiten den Timer und siehst live, was du verdienst. Jeder Job wird gespeichert und lässt sich als bezahlt markieren.</p></div>
     <a class="cta" href="https://apps.apple.com/app/id1586378254">Im App Store laden</a>
   </div>
-  <footer><a href="babysitting-lohn-rechner.html">Babysitting-Lohn berechnen</a> · <a href="sparchallenge.html">Sparchallenge zum Ausdrucken</a> · <a href="aemtliplan.html">Ämtliplan zum Ausdrucken</a> · <a href="jobzettel.html">Stundenzettel für Babysitten und Nebenjobs</a> · <a href="stundenlohn-timer.html">Stundenlohn-Timer</a> · <a href="de.html">Über Pockey</a> · <a href="privacy.html">Datenschutz (Englisch)</a><br><a href="babysitting-receipt.html" hreflang="en" lang="en">English</a></footer>
+  <footer><a href="babysitting-lohn-rechner.html">Babysitting-Lohn berechnen</a> · <a href="sparchallenge.html">Sparchallenge zum Ausdrucken</a> · <a href="aemtliplan.html">Ämtliplan zum Ausdrucken</a> · <a href="jobzettel.html">Stundenzettel für Babysitten und Nebenjobs</a> · <a href="stundenlohn-timer.html">Stundenlohn-Timer</a> · <a href="de.html">Über Pockey</a> · <a href="privacy.html">Datenschutz (Englisch)</a><br><a href="babysitting-receipt.html" hreflang="en" lang="en">English</a> · <a href="recu-babysitting.html" hreflang="fr" lang="fr">Français</a> · <a href="ricevuta-babysitter.html" hreflang="it" lang="it">Italiano</a> · <a href="recibo-canguro.html" hreflang="es" lang="es">Español</a> · <a href="oppas-kwitantie.html" hreflang="nl" lang="nl">Nederlands</a> · <a href="recibo-baba.html" hreflang="pt-BR" lang="pt-BR">Português</a></footer>
 </main>
 <script>
 const T = {"locale": "de-DE", "receipt": "Quittung", "invoice": "Rechnung", "paidBy": "Bezahlt mit", "payTo": "Zahlbar an", "payReceipt": "Bar", "payInvoice": ""}, $ = id => document.getElementById(id), list = $('jobs'), first = list.firstElementChild.cloneNode(true);
 const number = (x, min, max) => x.toLocaleString($('cur').value === 'CHF' ? 'de-CH' : T.locale, { minimumFractionDigits: min, maximumFractionDigits: max });
-const money = x => { const c = $('cur').value, n = number(x, 2, 2); return c === '€' ? n + '\u00a0€' : c === 'CHF' ? 'CHF\u00a0' + n : c + n; };
+const money = x => { const c = $('cur').value, n = number(x, 2, 2); return c === '€' ? (T.locale === 'nl-NL' ? '€\u00a0' + n : n + '\u00a0€') : c === 'CHF' || c === 'R$' ? c + '\u00a0' + n : c + n; };
 // Browsers without a date picker let people type the date, then it stays as typed.
-const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T12:00').toLocaleDateString(T.locale, { day: 'numeric', month: 'short', year: 'numeric' }) : v.trim();
+const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T12:00').toLocaleDateString(T.locale, T.locale === 'pt-BR' ? undefined : { day: 'numeric', month: 'short', year: 'numeric' }) : v.trim();
 function show() {
   const receipt = $('kind').value === 'receipt';
   $('sKind').textContent = receipt ? T.receipt : T.invoice;
