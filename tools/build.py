@@ -7,9 +7,9 @@ from pocketmoney import M
 from homes import H
 from jobs import S, J
 from printables import CH, PL
-import printables_more
+import printables_more, receipts_more
 from receipts import R
-CH.update(printables_more.CH); PL.update(printables_more.PL)
+CH.update(printables_more.CH); PL.update(printables_more.PL); R.update(receipts_more.R)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://pockeyapp.com/'
 P = {
@@ -324,7 +324,7 @@ def build_receipt():
     esc = html.escape
     def form(l, t):
         text = lambda k, more='': f'<label>{esc(t[k])}<input data-to="{k}" autocomplete="off" maxlength="60"{more}></label>'
-        options = ''.join(f'<option{" selected" if x == t["cur"] else ""}>{x}</option>' for x in ('€', 'CHF', '$', '£'))
+        options = ''.join(f'<option{" selected" if x == t["cur"] else ""}>{x}</option>' for x in ('€', 'CHF', '$', '£', 'R$'))
         field = lambda k, more: f'<label>{esc(t[k])}<input data-k="{k}" autocomplete="off" {more}></label>'
         job = (field('date', 'type="date"') + field('what', f'maxlength="30" value="{esc(t["whatV"])}"') + field('hours', 'type="number" inputmode="decimal" min="0" max="999" step="any" value="3"')
                + field('rate', f'type="number" inputmode="decimal" min="0" max="9999" step="any" value="{t["rate0"]}"') + f'<button class="quiet remove" type="button">{esc(t["remove"])}</button>')
