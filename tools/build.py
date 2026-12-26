@@ -97,7 +97,8 @@ def render(name, values, out, change=lambda t: t):
     t = change((ROOT / 'tools' / name).read_text())
     for k, v in values.items(): t = t.replace('{{' + k + '}}', v)
     assert '{{' not in t, (out, t[t.index('{{'):][:40])
-    (ROOT / out).write_text(t)
+    # One address for the home page, or Google sees two pages with the same content.
+    (ROOT / out).write_text(t.replace('href="index.html"', 'href="./"'))
 
 def build_timers():
     files = {l: p['slug'] for l, p in P.items()}
@@ -108,6 +109,15 @@ def build_timers():
         v = {k: html.escape(x) for k, x in p.items() if isinstance(x, str)}
         v.update(lang=l, base=BASE, alternates=alternates(files), jsonld=json.dumps(ld, ensure_ascii=False), js=json.dumps(js, ensure_ascii=False), footer=' · '.join(links) + '<br>' + languages(files, l))
         render('timer.template.html', v, p['slug'])
+
+def fair_rates(l, c):
+    """The rates of the guide inside the calculator, where there is a guide."""
+    if l not in G: return ''
+    esc = html.escape
+    lists = G[l]['tables'][:1] if l == 'en' else G[l]['tables']
+    rows = ''.join(f'<li><span>{esc(a)}</span><strong>{esc(b)}</strong><a href="{c["slug"]}?rate={r}&amp;cur={cur}" rel="nofollow" aria-label="{esc(c["fairUse"])}: {esc(a)}, {esc(b)}">{esc(c["fairUse"])}</a></li>' for _, cur, rs, _ in lists for a, b, r in rs)
+    notes = ' '.join(note for *_, note in lists)
+    return f'<section class="card fair"><h2>{esc(c["fairTitle"])}</h2><p>{esc(c["fair"])}</p><ul class="rates">{rows}</ul><p class="note">{notes}</p><p class="note"><a href="{G[l]["slug"]}">{esc(c["fairMore"])}</a></p></section>\n'
 
 def build_calcs():
     files = {l: c['slug'] for l, c in C.items()}
@@ -121,7 +131,7 @@ def build_calcs():
         v = {k: html.escape(p[k]) for k in ('job', 'rate', 'currency', 'appCta')}
         v.update({k: html.escape(x) for k, x in c.items() if isinstance(x, str)})
         v.update(lang=l, base=BASE, timer=p['slug'], alternates=alternates(files), jsonld=json.dumps(ld, ensure_ascii=False), js=json.dumps(js, ensure_ascii=False),
-                 tableRows=f'<table>{rows}</table>', steps=''.join(f'<li>{html.escape(x)}</li>' for x in c['steps']),
+                 tableRows=f'<table>{rows}</table>', fair=fair_rates(l, c), steps=''.join(f'<li>{html.escape(x)}</li>' for x in c['steps']),
                  footer=' · '.join(f'<a href="{a}">{html.escape(b)}</a>' for a, b in links) + '<br>' + languages(files, l))
         render('calc.template.html', v, c['slug'])
 
