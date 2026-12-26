@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Babysitting Pay Calculator: hours, rate and total</title>
-<meta name="description" content="Enter start time, end time and hourly rate to see what you are owed for babysitting, tutoring, yard work or any other side job.">
+<title>Babysitting Pay Calculator: hourly rates and total pay</title>
+<meta name="description" content="Enter start, end and hourly rate to see what a babysitter is owed. With average US babysitting rates for 2026, also for tutoring, yard work and other side jobs.">
 <meta name="apple-itunes-app" content="app-id=1586378254">
 <meta name="theme-color" content="#c4527a">
-<meta property="og:title" content="Babysitting Pay Calculator: hours, rate and total">
-<meta property="og:description" content="Enter start time, end time and hourly rate to see what you are owed for babysitting, tutoring, yard work or any other side job.">
+<meta property="og:title" content="Babysitting Pay Calculator: hourly rates and total pay">
+<meta property="og:description" content="Enter start, end and hourly rate to see what a babysitter is owed. With average US babysitting rates for 2026, also for tutoring, yard work and other side jobs.">
 <meta property="og:image" content="https://pockeyapp.com/icon.png">
 <link rel="canonical" href="https://pockeyapp.com/babysitting-pay-calculator.html">
 <link rel="alternate" hreflang="en" href="https://pockeyapp.com/babysitting-pay-calculator.html">
@@ -21,7 +21,7 @@
 <link rel="alternate" hreflang="x-default" href="https://pockeyapp.com/babysitting-pay-calculator.html">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Babysitting pay calculator", "url": "https://pockeyapp.com/babysitting-pay-calculator.html", "description": "Enter start time, end time and hourly rate to see what you are owed for babysitting, tutoring, yard work or any other side job.", "inLanguage": "en", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Babysitting pay calculator", "url": "https://pockeyapp.com/babysitting-pay-calculator.html", "description": "Enter start, end and hourly rate to see what a babysitter is owed. With average US babysitting rates for 2026, also for tutoring, yard work and other side jobs.", "inLanguage": "en", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <style>
   :root { --a:#b3426c; --b:#d9784d; --card:rgba(0,0,0,.28); --line:rgba(255,255,255,.28); }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -65,8 +65,11 @@
   .tool .card { height:100%; } .tool { align-items:stretch; } .result { container-type:inline-size; display:flex; flex-direction:column; justify-content:center; }
   #bad { font-weight:600; } table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   th,td { text-align:right; padding:11px 6px; border-top:1px solid var(--line); } tr:first-child th { border:0; } th:first-child,td:first-child { text-align:left; font-weight:600; }
-  @media (max-width:400px) { th,td { padding:11px 3px; font-size:16px; } }
+  @media (max-width:400px) { input[type=time] { padding-left:8px; padding-right:2px; font-size:16px; } th,td { padding:11px 3px; font-size:16px; } }
   .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-top:16px; } @media (max-width:760px) { .two { grid-template-columns:minmax(0,1fr); } }
+  .rates { list-style:none; } .rates li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 14px; align-items:center; padding:14px 0; border-top:1px solid var(--line); } .rates li:first-child { border:0; }
+  .rates strong { grid-column:1; white-space:nowrap; font-size:clamp(20px,6vw,24px); line-height:1.2; font-variant-numeric:tabular-nums; } .rates a { grid-column:2; grid-row:1/3; display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:12px; background:rgba(255,255,255,.2); text-decoration:none; font-weight:600; } .rates a:hover { background:rgba(255,255,255,.3); }
+  .note { font-size:14px; margin-top:12px; } .fair { margin-top:16px; }
   ol { padding-left:22px; } ol li { margin-bottom:12px; }
 </style>
 </head>
@@ -102,11 +105,12 @@
     <a class="cta" href="https://apps.apple.com/app/id1586378254">Get it on the App Store</a>
   </div>
 
+<section class="card fair"><h2>How much should a babysitter charge per hour?</h2><p>A four-hour evening with one child comes to $79.24 at the average asking rate and to $104.96 at the average booked rate. Tap a rate to use it in the calculator.</p><ul class="rates"><li><span>One child, booked</span><strong>$26.24</strong><a href="babysitting-pay-calculator.html?rate=26.24&amp;cur=USD" rel="nofollow" aria-label="Use: One child, booked, $26.24">Use</a></li><li><span>Two children, booked</span><strong>$29.87</strong><a href="babysitting-pay-calculator.html?rate=29.87&amp;cur=USD" rel="nofollow" aria-label="Use: Two children, booked, $29.87">Use</a></li><li><span>Asking rate, posted</span><strong>$19.81</strong><a href="babysitting-pay-calculator.html?rate=19.81&amp;cur=USD" rel="nofollow" aria-label="Use: Asking rate, posted, $19.81">Use</a></li></ul><p class="note">Booked rates are from UrbanSitter, <a href="https://www.fox5ny.com/money/babysitting-rates-2026-what-parents-should-budget">reported in February 2026</a>. The asking rate is the average starting rate that sitters post on <a href="https://www.care.com/c/how-much-does-a-babysitter-cost/">Care.com</a>, so the two are not directly comparable.</p><p class="note"><a href="babysitting-rates.html">Rates by city and for more kids</a></p></section>
   <div class="two">
     <section class="card"><h2>Hourly rate table</h2><table><tr><th scope="col">Hourly rate</th><th scope="col">2 h</th><th scope="col">3 h</th><th scope="col">4 h</th><th scope="col">5 h</th></tr><tr><td>10</td><td>20</td><td>30</td><td>40</td><td>50</td></tr><tr><td>12</td><td>24</td><td>36</td><td>48</td><td>60</td></tr><tr><td>15</td><td>30</td><td>45</td><td>60</td><td>75</td></tr><tr><td>18</td><td>36</td><td>54</td><td>72</td><td>90</td></tr><tr><td>20</td><td>40</td><td>60</td><td>80</td><td>100</td></tr><tr><td>25</td><td>50</td><td>75</td><td>100</td><td>125</td></tr></table></section>
     <section class="card"><h2>How to work it out yourself</h2><ol><li>Turn the time into hours: divide the minutes by 60. 3 hours 45 minutes is 3.75 hours.</li><li>Multiply by the hourly rate: 3.75 × 12 = 45.</li><li>Add any extras, such as travel money.</li></ol></section>
   </div>
-  <footer><a href="babysitting-rates.html">How much should babysitting cost per hour?</a> · <a href="teen-job-rates.html">How much should a teen charge?</a> · <a href="pocket-money-by-age.html">How much pocket money do children get?</a> · <a href="babysitting-timesheet.html">Printable time sheet for babysitting and side jobs</a> · <a href="babysitting-receipt.html">Babysitting receipt and invoice</a> · <a href="savings-challenge.html">Printable savings challenge</a> · <a href="chore-chart.html">Printable chore chart</a> · <a href="hourly-wage-timer.html">Hourly wage timer</a> · <a href="index.html">About Pockey</a> · <a href="privacy.html">Privacy</a><br><a href="babysitting-lohn-rechner.html" hreflang="de" lang="de">Deutsch</a> · <a href="calcul-salaire-babysitting.html" hreflang="fr" lang="fr">Français</a> · <a href="calcolo-paga-babysitter.html" hreflang="it" lang="it">Italiano</a> · <a href="calculadora-pago-canguro.html" hreflang="es" lang="es">Español</a> · <a href="oppas-loon-berekenen.html" hreflang="nl" lang="nl">Nederlands</a> · <a href="calculadora-pagamento-baba.html" hreflang="pt-BR" lang="pt-BR">Português</a></footer>
+  <footer><a href="babysitting-rates.html">How much should babysitting cost per hour?</a> · <a href="teen-job-rates.html">How much should a teen charge?</a> · <a href="pocket-money-by-age.html">How much pocket money do children get?</a> · <a href="babysitting-timesheet.html">Printable time sheet for babysitting and side jobs</a> · <a href="babysitting-receipt.html">Babysitting receipt and invoice</a> · <a href="savings-challenge.html">Printable savings challenge</a> · <a href="chore-chart.html">Printable chore chart</a> · <a href="hourly-wage-timer.html">Hourly wage timer</a> · <a href="./">About Pockey</a> · <a href="privacy.html">Privacy</a><br><a href="babysitting-lohn-rechner.html" hreflang="de" lang="de">Deutsch</a> · <a href="calcul-salaire-babysitting.html" hreflang="fr" lang="fr">Français</a> · <a href="calcolo-paga-babysitter.html" hreflang="it" lang="it">Italiano</a> · <a href="calculadora-pago-canguro.html" hreflang="es" lang="es">Español</a> · <a href="oppas-loon-berekenen.html" hreflang="nl" lang="nl">Nederlands</a> · <a href="calculadora-pagamento-baba.html" hreflang="pt-BR" lang="pt-BR">Português</a></footer>
 </main>
 <script>
 const T = {"earn": "You earn", "work": "{h} h {m} min of work", "bad": "Please check your entries. The break cannot be longer than the work.", "share": "Copy as message", "copied": "Copied", "save": "Save job", "saved": "Saved in your timer", "locale": "en-US", "cur": "USD", "rate": 15, "cats": ["Babysitting", "Tutoring", "Gardening", "Dog walking", "Cleaning"]};

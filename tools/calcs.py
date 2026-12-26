@@ -1,13 +1,15 @@
 """Texts of the babysitting pay calculator, one block per language. {h} and {m} are hours and minutes."""
 C = {
 'en': dict(slug='babysitting-pay-calculator.html', start='Start', end='End', brk='Break (minutes)', extra='Extra, such as travel', rate0=15, rates=[10,12,15,18,20,25],
-  title='Babysitting Pay Calculator: hours, rate and total', desc='Enter start time, end time and hourly rate to see what you are owed for babysitting, tutoring, yard work or any other side job.',
+  title='Babysitting Pay Calculator: hourly rates and total pay', desc='Enter start, end and hourly rate to see what a babysitter is owed. With average US babysitting rates for 2026, also for tutoring, yard work and other side jobs.',
+  fairTitle='How much should a babysitter charge per hour?', fair='A four-hour evening with one child comes to $79.24 at the average asking rate and to $104.96 at the average booked rate. Tap a rate to use it in the calculator.', fairMore='Rates by city and for more kids', fairUse='Use',
   h1='Babysitting pay calculator', lead='Enter when you started, when you finished and your hourly rate. It also works past midnight, and for tutoring, yard work and other side jobs.',
   js=dict(earn='You earn', work='{h} h {m} min of work', bad='Please check your entries. The break cannot be longer than the work.', share='Copy as message', copied='Copied', save='Save job', saved='Saved in your timer'),
   how='How to work it out yourself', steps=['Turn the time into hours: divide the minutes by 60. 3 hours 45 minutes is 3.75 hours.','Multiply by the hourly rate: 3.75 × 12 = 45.','Add any extras, such as travel money.'],
   table='Hourly rate table', hour='h', appTitle='Never do the math again', appText='With the free app Pockey you start a timer when you start working and see what you earn, live. Every job is saved and can be marked as paid.'),
 'de': dict(slug='babysitting-lohn-rechner.html', start='Beginn', end='Ende', brk='Pause (Minuten)', extra='Extra, z. B. Fahrgeld', rate0=12, rates=[8,10,12,15,20,25],
   title='Babysitting-Lohn berechnen: Rechner für Stundenlohn & Nebenjob', desc='Von wann bis wann gearbeitet, welcher Stundenlohn? Der Rechner zeigt sofort, was du fürs Babysitten, die Nachhilfe oder einen anderen Nebenjob bekommst.',
+  fairTitle='Wie viel soll ein Babysitter pro Stunde bekommen?', fair='In der Schweiz empfiehlt das Rote Kreuz 8 bis 18 Franken, je nach Alter. In Deutschland gilt ab 2027 für Erwachsene der Mindestlohn von 14,60 Euro. Tipp auf einen Lohn, um damit zu rechnen.', fairMore='Alle Ansätze und was dazukommt', fairUse='Rechnen',
   h1='Babysitting-Lohn berechnen', lead='Trag ein, von wann bis wann du gearbeitet hast und was du pro Stunde bekommst. Geht auch über Mitternacht und für Nachhilfe, Gartenarbeit und andere Nebenjobs.',
   js=dict(earn='Du bekommst', work='{h} Std. {m} Min. Arbeit', bad='Bitte prüf deine Angaben. Die Pause darf nicht länger sein als die Arbeit.', share='Als Nachricht kopieren', copied='Kopiert', save='Job speichern', saved='In deinem Timer gespeichert'),
   how='So rechnest du selbst', steps=['Rechne die Arbeitszeit in Stunden um: Minuten durch 60. 3 Stunden 45 Minuten sind 3,75 Stunden.','Multipliziere mit dem Stundenlohn: 3,75 × 12 = 45.','Zähl Extras dazu, zum Beispiel Fahrgeld.'],
