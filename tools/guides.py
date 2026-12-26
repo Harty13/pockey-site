@@ -37,3 +37,44 @@ G = {
   steps=['Agree on the hourly rate before the first evening, not at the door.', 'Settle how you get home and whether a started hour counts in full.', 'Write down when you start and finish, so the total is clear to both sides.', 'Look at the rate again once a year.'],
   other='Babysitter-Stundenlohn in der Schweiz und in Deutschland'),
 }
+
+# Other side jobs. Read at the sources on 26 December 2026.
+UNICUM = 'https://www.unicum.de/nachhilfe-geben/als-student'
+STIP = 'https://www.mystipendium.de/geld/nachhilfe-geben'
+KOSTEN = 'https://www.kostenverstehen.ch/richtpreis/nachhilfe-stundensatz'
+TEEN = 'https://yourteenmag.com/stuff-we-love/how-much-to-charge-for-jobs'
+TUTOR = 'https://www.care.com/c/how-much-does-a-tutor-cost/'
+LAWN = 'https://www.homeadvisor.com/cost/lawn-and-garden/maintain-a-lawn'
+PETS = 'https://www.pupline.app/research/pet-care-cost'
+G2 = {
+'de': dict(slug='nachhilfe-stundenlohn.html', title='Nachhilfe-Stundenlohn: Was Schüler und Studierende verlangen',
+  desc='Was kostet Nachhilfe pro Stunde? Übliche Preise in der Schweiz und in Deutschland für Schüler, Studierende und Lehrpersonen, und wie du deinen Lohn festlegst.',
+  h1='Was kostet Nachhilfe pro Stunde?', lead='Studierende verlangen in Deutschland meist 15 bis 25 Euro. In der Schweiz sind bei Gymnasiasten und Studierenden 25 bis 45 Franken üblich.',
+  updated='Stand: Dezember 2026', try_='Rechnen', calc='Deinen Lohn berechnen', calcText='Trag Beginn, Ende und Stundenlohn ein. Der Rechner zeigt, was du bekommst.', calcName='Zum Rechner',
+  tables=[('Schweiz', 'CHF', [('Gymnasiasten und Studierende', '25–45 Franken', 35), ('Institut oder viel Erfahrung', '55–85 Franken', 70), ('Ausgebildete Lehrpersonen', '95–160 Franken', 120)],
+     f'Richtwerte von <a href="{KOSTEN}">kostenverstehen.ch</a>, Stand Januar 2026. Die Seite sagt nicht, woher ihre Zahlen stammen.'),
+    ('Deutschland', 'EUR', [('Einfacher Stoff, jüngere Kinder', '15–18 Euro', 16), ('Mittel- und Oberstufe', '18–25 Euro', 20), ('Schwieriger Stoff, viel Erfahrung', '20–30 Euro', 25)],
+     f'Richtwerte für Studierende von <a href="{UNICUM}">UNICUM</a>, August 2026. Der Median für private Nachhilfe liegt laut <a href="{STIP}">myStipendium</a> bei 20 Euro. Wer selbstständig Nachhilfe gibt, meldet das dort beim Finanzamt an.')],
+  facts=[('Du gehst selbst noch zur Schule', 'Fang eher unten an. Wer ein paar Klassen weiter ist und gute Noten im Fach hat, kann mit der Zeit mehr verlangen.'),
+    ('Vorbereitung und Weg', 'Beides ist Arbeitszeit, die meist niemand bezahlt. Rechne sie in den Stundenlohn ein.'),
+    ('Eine Lektion ist keine Stunde', 'Manche rechnen mit 45 Minuten. 20 pro Lektion sind 26,67 pro Stunde.'),
+    ('Vor Prüfungen', 'Kurzfristige Termine und Prüfungsvorbereitung sind gute Gründe für einen höheren Lohn.')],
+  factsTitle='Was den Lohn verändert', factsNote='', talk='So sprichst du über Geld',
+  steps=['Nenn deinen Stundenlohn vor der ersten Stunde.', 'Klär, wie lange eine Stunde dauert und was bei Absagen gilt.', 'Schreib jeden Termin mit Beginn und Ende auf.', 'Schau den Lohn nach ein paar Monaten neu an.'],
+  other='How much to charge for lawn mowing, dog walking and tutoring'),
+'en': dict(slug='teen-job-rates.html', title='Teen job rates: lawn mowing, dog walking, tutoring',
+  desc='How much should a teenager charge for mowing lawns, walking dogs or tutoring? Typical US rates for teens and for adults, and how to set your own price.',
+  h1='How much should a teen charge?', lead='Most teens in the US ask for about $18 to $24 an hour, whether they mow lawns or tutor younger kids. Adults and pros charge more.',
+  updated='Updated December 2026', try_='Calculate', calc='Work out your pay', calcText='Enter start, end and hourly rate. The calculator shows what you are owed.', calcName='Open the calculator',
+  tables=[('Teens, per hour', 'USD', [('Mowing lawns', '$18–24', 20), ('Tutoring younger kids', '$18–20', 19)],
+     f'Research by <a href="{TEEN}">Your Teen Magazine</a> from June 2023; we found no newer figures for teens.'),
+    ('Adults and pros, per hour', 'USD', [('Mowing service', '$35–70', 50), ('Dog walker', '$29–38', 33), ('Tutor, high school subjects', '$24.22', 24.22)],
+     f'Lawn care from <a href="{LAWN}">HomeAdvisor</a>, June 2026. Dog walks booked on Rover, collected by <a href="{PETS}">Pupline</a>, December 2026. The tutor figure is the average starting rate posted on <a href="{TUTOR}">Care.com</a>, September 2025.')],
+  facts=[('Dog walks are often priced per walk', 'Half an hour costs $21.45 on average on Rover. Teens ask for anything from $10 to $30.'),
+    ('Your own mower', 'Gas and equipment cost money. Ask for more if you bring them, and less if you use the customer’s.'),
+    ('Price per lawn', 'Time yourself once. If a yard takes 45 minutes and you want $20 an hour, ask for $15.'),
+    ('Regular customers', 'A slightly lower price for every week is often worth more than one well-paid job.')],
+  factsTitle='What changes the rate', factsNote='', talk='How to talk about money',
+  steps=['Say your price before you start.', 'Agree on what is included, such as raking, watering or homework help.', 'Write down when you start and finish.', 'Look at your rate again every season.'],
+  other='Nachhilfe-Stundenlohn in der Schweiz und in Deutschland'),
+}

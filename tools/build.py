@@ -2,7 +2,7 @@
 """Builds the home pages, the web timer pages, the pay calculators, the rate guides and the sitemap. Run: python3 tools/build.py"""
 import html, json, pathlib
 from calcs import C
-from guides import G
+from guides import G, G2
 from pocketmoney import M
 from homes import H
 from jobs import S, J
@@ -126,21 +126,21 @@ def build_calcs():
         render('calc.template.html', v, c['slug'])
 
 def guide_link(l):
-    return [(x[l]['slug'], x[l]['h1']) for x in (G, M, S, R, CH, PL) if l in x] + ([(J['slug'], J['h1'])] if l == 'de' else [])
+    return [(x[l]['slug'], x[l]['h1']) for x in (G, G2, M, S, R, CH, PL) if l in x] + ([(J['slug'], J['h1'])] if l == 'de' else [])
 
-def build_guides():
+def build_guides(G, more):
     esc = html.escape
     for l, g in G.items():
         p, c = P[l], C[l]
         other = next(x for x in G if x != l)
-        ld = {'@context':'https://schema.org','@type':'Article','headline':g['h1'],'description':g['desc'],'inLanguage':l,'url':BASE+g['slug'],'dateModified':'2026-12-24','image':BASE+'icon.png','author':{'@type':'Organization','name':'Pockey','url':BASE}}
+        ld = {'@context':'https://schema.org','@type':'Article','headline':g['h1'],'description':g['desc'],'inLanguage':l,'url':BASE+g['slug'],'dateModified':'2026-12-26','image':BASE+'icon.png','author':{'@type':'Organization','name':'Pockey','url':BASE}}
         tables = ''
         for name, cur, rows, note in g['tables']:
             items = ''.join(f'<li><span>{esc(a)}</span><strong>{esc(b)}</strong><a href="{c["slug"]}?rate={r}&amp;cur={cur}" rel="nofollow" aria-label="{esc(g["try_"])}: {esc(a)}, {esc(b)}">{esc(g["try_"])}</a></li>' for a, b, r in rows)
             tables += f'<section class="card"><h2>{esc(name)}</h2><ul class="rates">{items}</ul><p class="note">{note}</p></section>'
-        links = [(c['slug'], c['h1']), (M[l]['slug'], M[l]['h1']), (CH[l]['slug'], CH[l]['h1']), (PL[l]['slug'], PL[l]['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        links = [(more[l]['slug'], more[l]['h1']), (c['slug'], c['h1']), (M[l]['slug'], M[l]['h1']), (CH[l]['slug'], CH[l]['h1']), (PL[l]['slug'], PL[l]['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
         v = {k: esc(x) for k, x in g.items() if isinstance(x, str)}
-        v.update(lang=l, base=BASE, alternates='', jsonld=json.dumps(ld, ensure_ascii=False), tables=tables, calcSlug=c['slug'], calcName=esc(c['h1']),
+        v.update(lang=l, base=BASE, alternates='', jsonld=json.dumps(ld, ensure_ascii=False), tables=tables, calcSlug=c['slug'], calcName=esc(g.get('calcName', c['h1'])),
                  facts=''.join(f'<dt>{esc(a)}</dt><dd>{esc(b)}</dd>' for a, b in g['facts']), steps=''.join(f'<li>{esc(x)}</li>' for x in g['steps']),
                  factsNoteHtml=f'<p class="note">{esc(g["factsNote"])}</p>' if g['factsNote'] else '', appTitle=esc(c['appTitle']), appText=esc(c['appText']), appCta=esc(p['appCta']),
                  footer=' · '.join(f'<a href="{a}">{esc(b)}</a>' for a, b in links) + f'<br><a href="{G[other]["slug"]}" hreflang="{other}" lang="{other}">{esc(g["other"])}</a>')
@@ -211,7 +211,7 @@ def build_jobs():
     ld = {'@context':'https://schema.org','@type':'Article','headline':J['h1'],'description':J['desc'],'inLanguage':'de','url':BASE+J['slug'],'dateModified':'2026-12-22','image':BASE+'icon.png','author':{'@type':'Organization','name':'Pockey','url':BASE}}
     rules = ''.join(f'<section class="card"><h2>{esc(t)}</h2><dl>' + ''.join(f'<dt>{esc(a)}</dt><dd>{esc(b)}</dd>' for a, b in rows) + f'</dl><p class="note">{note}</p></section>' for t, rows, note in J['rules'])
     lists = ''.join(f'<section class="card"><h2>{esc(t)}</h2><ul class="places">' + ''.join(f'<li><a href="{u}">{esc(a)}</a><span>{esc(b)}</span><strong>{esc(w)}</strong></li>' for a, b, w, u in rows) + f'</ul><p class="note">{note}</p></section>' for t, rows, note in J['lists'])
-    links = [(S['de']['slug'], S['de']['h1']), (G['de']['slug'], G['de']['h1']), (M['de']['slug'], M['de']['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+    links = [(S['de']['slug'], S['de']['h1']), (G['de']['slug'], G['de']['h1']), (G2['de']['slug'], G2['de']['h1']), (M['de']['slug'], M['de']['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
     v = dict(title=esc(J['title']), desc=esc(J['desc']), slug=J['slug'], lang='de', base=BASE, alternates='', jsonld=json.dumps(ld, ensure_ascii=False))
     body = f'''<main>
   <h1>{esc(J['h1'])}</h1>
@@ -360,10 +360,10 @@ def build_homes():
         render('home.template.html', v, p['home'])
 
 def build_sitemap():
-    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, M, S, R, CH, PL) for x in d.values()] + [J['slug']]
+    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, G2, M, S, R, CH, PL) for x in d.values()] + [J['slug']]
     rows = ''.join(f'  <url><loc>{BASE}{"" if f == "index.html" else f}</loc></url>\n' for f in pages)
     (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n')
 
 if __name__ == '__main__':
-    build_timers(); build_calcs(); build_guides(); build_pocketmoney(); build_sheets(); build_jobs(); build_challenge(); build_plan(); build_receipt(); build_homes(); build_sitemap()
+    build_timers(); build_calcs(); build_guides(G, G2); build_guides(G2, G); build_pocketmoney(); build_sheets(); build_jobs(); build_challenge(); build_plan(); build_receipt(); build_homes(); build_sitemap()
     print('ok')
