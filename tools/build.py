@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the home pages, the web timer pages, the pay calculators, the rate guides and the sitemap. Run: python3 tools/build.py"""
-import html, json, pathlib
+import datetime, html, json, pathlib, re, subprocess
 from calcs import C
 from guides import G, G2
 from pocketmoney import M
@@ -263,7 +263,7 @@ def printable(texts, form, sheet, script, extra='printables.css'):
     for l, t in texts.items():
         p, c = P[l], C[l]
         width, height = t['size'].split()
-        ld = {'@context':'https://schema.org','@type':'WebPage','name':t['h1'],'description':t['desc'],'inLanguage':l,'url':BASE+t['slug'],'dateModified':'2026-12-23'}
+        ld = {'@context':'https://schema.org','@type':'WebPage','name':t['h1'],'description':t['desc'],'inLanguage':l,'url':BASE+t['slug'],'dateModified':t.get('modified', '2026-12-23')}
         links = [t.get('link', (c['slug'], c['h1']))] + [(x[l]['slug'], x[l]['h1']) for x in (CH, PL, S, R) if x is not texts and l in x] + [(p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
         body = f'''<main>
   <h1>{esc(t['h1'])}</h1>
@@ -276,7 +276,7 @@ def printable(texts, form, sheet, script, extra='printables.css'):
       <p class="note">{esc(t['private'])}</p>
     </section>
     <div class="paper">{sheet(l, t).replace('</article>', f'<footer><div><strong>{esc(t["footTitle"])}</strong><br>{esc(t["foot"])}</div>{(ROOT / "tools" / f"qr-{l}.svg").read_text().replace("<svg", '<svg aria-hidden="true"', 1)}</footer></article>')}</div>
-  </div>
+  </div>{chores_by_age(t)}
   <div class="two">
     <section class="card"><h2>{esc(t['howTitle'])}</h2><ol>{''.join(f'<li>{esc(x)}</li>' for x in t['how'])}</ol></section>
     <section class="card"><h2>{esc(t['tipTitle'])}</h2><p>{t['tip']}</p></section>
@@ -297,7 +297,7 @@ document.getElementById('print').addEventListener('click', () => print());
 '''
         v = dict(title=esc(t['title']), desc=esc(t['desc']), slug=t['slug'], lang=l, base=BASE, jsonld=json.dumps(ld, ensure_ascii=False), ratio=t['ratio'], size=t['size'], width=width, height=height,
                  alternates=alternates(files))
-        render('guide.template.html', v, t['slug'], frame(body, css))
+        render('guide.template.html', v, t['slug'], frame(body, css.replace('</style>', AGES_CSS) if t.get('ages') else css))
 
 def build_challenge():
     esc = html.escape
@@ -317,6 +317,17 @@ def build_challenge():
         return 'const T = ' + texts + (ROOT / 'tools' / 'challenge.js').read_text()
     printable(CH, form, sheet, script)
 
+AGES_CSS = '''  .ages-card { margin-top:20px; } .ages-card h3 { font-size:17px; margin:18px 0 8px; } .chips { display:flex; flex-wrap:wrap; gap:8px; } .chips button { font-weight:500; } #full { font-weight:600; margin-top:14px; } #full:empty { display:none; } .ages-card .note:last-child { margin-top:18px; }
+</style>'''
+
+def chores_by_age(t):
+    """Chores to tap into the chart. Only for texts that have them."""
+    a = t.get('ages')
+    if not a: return ''
+    groups = ''.join(f'<h3>{html.escape(g)}</h3><div class="chips">' + ''.join(f'<button type="button" aria-pressed="false">{html.escape(x)}</button>' for x in items) + '</div>' for g, items in a['groups'])
+    return f'''
+  <section class="card ages-card" id="ages"><h2>{html.escape(a['title'])}</h2><p class="note">{html.escape(a['hint'])}</p>{groups}<p id="full" role="status" data-text="{html.escape(a['full'])}"></p><p class="note">{a['note']}</p></section>'''
+
 def build_plan():
     esc = html.escape
     def form(l, t):
@@ -332,7 +343,16 @@ def build_plan():
         return '''document.querySelectorAll('[data-to]').forEach(i => {
   const show = () => document.querySelector('[data-show=' + i.dataset.to + ']').textContent = i.value.trim();
   i.addEventListener('input', show); show();
-});'''
+});''' + ('''
+const chores = [...document.querySelectorAll('[data-to^=c]')], chips = [...document.querySelectorAll('.chips button')], full = document.getElementById('full');
+const row = text => chores.find(i => i.value.trim() === text);
+const mark = () => chips.forEach(b => b.setAttribute('aria-pressed', !!row(b.textContent)));
+chips.forEach(b => b.addEventListener('click', () => {
+  const on = row(b.textContent), i = on || row('');
+  full.textContent = i ? '' : full.dataset.text;
+  if (i) { i.value = on ? '' : b.textContent; i.dispatchEvent(new Event('input')); }
+}));
+chores.forEach(i => i.addEventListener('input', () => { full.textContent = ''; mark(); })); mark();''' if t.get('ages') else '')
     printable(PL, form, sheet, script)
 
 def build_receipt():
@@ -376,8 +396,17 @@ def build_homes():
 
 def build_sitemap():
     pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, G2, M, S, R, CH, PL) for x in d.values()] + [J['slug']]
-    rows = ''.join(f'  <url><loc>{BASE}{"" if f == "index.html" else f}</loc></url>\n' for f in pages)
-    (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n')
+    path = ROOT / 'sitemap.xml'
+    before = dict(re.findall(r'<loc>(.*?)</loc><lastmod>(.*?)</lastmod>', path.read_text()))
+    def modified(f, url):
+        """Keep the date unless the page differs from the last commit."""
+        same = subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', f], cwd=ROOT).returncode == 0
+        if same and url in before: return before[url]
+        if same: return subprocess.run(['git', 'log', '-1', '--format=%as', '--', f], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        return datetime.date.today().isoformat()
+    urls = [(f, BASE + ('' if f == 'index.html' else f)) for f in pages]
+    rows = ''.join(f'  <url><loc>{u}</loc><lastmod>{modified(f, u)}</lastmod></url>\n' for f, u in urls)
+    path.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n')
 
 if __name__ == '__main__':
     build_timers(); build_calcs(); build_guides(G, G2); build_guides(G2, G); build_pocketmoney(); build_sheets(); build_jobs(); build_challenge(); build_plan(); build_receipt(); build_homes(); build_sitemap()
