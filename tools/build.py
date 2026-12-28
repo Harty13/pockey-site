@@ -162,7 +162,7 @@ def build_pocketmoney():
     part = (ROOT / 'tools' / 'pocketmoney.part.html').read_text()
     css = '''  .ages { list-style:none; margin:6px 0 14px; } .ages li { border-top:1px solid var(--line); } .ages li:first-child { border:0; } .hint { margin-top:-6px; }
   .ages button, .ages div { display:flex; width:100%; justify-content:space-between; align-items:center; gap:12px; min-height:44px; padding:8px 10px; text-align:left; font-weight:500; background:none; border-radius:10px; } .ages button:hover { background:rgba(255,255,255,.14); } .ages strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .two { align-items:start; }
+  .two { align-items:start; } .money-table th,.money-table td { padding-top:6px; padding-bottom:6px; } .money-table tr:first-child th { vertical-align:bottom; font-size:15px; line-height:1.3; } .money-table button { padding:8px 12px; margin-right:-12px; min-height:44px; font-variant-numeric:tabular-nums; } .money-table th:nth-child(n+3),.money-table td:nth-child(n+3) { padding-left:14px; }
   .save { margin-top:16px; scroll-margin-top:16px; } .save-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:center; } @media (max-width:760px) { .save-grid { grid-template-columns:minmax(0,1fr); } }
   .answers div { padding:14px 0; } .answers div + div { border-top:1px solid var(--line); } .answers dt { font-weight:500; } .answers dd { font-size:34px; font-weight:700; line-height:1.15; margin:0; }
 </style>'''
@@ -174,9 +174,14 @@ def build_pocketmoney():
     for l, m in M.items():
         p, c = P[l], C[l]
         other = next(x for x in M if x != l)
-        ld = {'@context':'https://schema.org','@type':'Article','headline':m['h1'],'description':m['desc'],'inLanguage':m['lang'],'url':BASE+m['slug'],'dateModified':'2026-12-21','image':BASE+'icon.png','author':{'@type':'Organization','name':'Pockey','url':BASE}}
+        ld = {'@context':'https://schema.org','@type':'Article','headline':m['h1'],'description':m['desc'],'inLanguage':m['lang'],'url':BASE+m['slug'],'dateModified':m.get('modified', '2026-12-21'),'image':BASE+'icon.png','author':{'@type':'Organization','name':'Pockey','url':BASE}}
         tables = ''
-        for name, cur, rows, note in m['tables']:
+        for name, cur, rows, note, *more in m['tables']:
+            if more:
+                heads, cells = more[0]
+                body = ''.join(f'<tr><th scope="row">{esc(a)}</th><td><button type="button" data-m="{x:g}" data-cur="{cur}">{esc(b)}</button></td>' + ''.join(f'<td>{esc(y)}</td>' for y in extra) + '</tr>' for (a, b, x), extra in zip(rows, cells))
+                tables += f'<section class="card wide"><h2>{esc(name)}</h2><p class="note hint">{esc(m["use"])}</p><table class="money-table"><tr>' + ''.join(f'<th scope="col">{esc(h)}</th>' for h in heads) + f'</tr>{body}</table><p class="note">{note}</p></section>'
+                continue
             items = ''
             for a, b, x in rows:
                 row = f'<span>{esc(a)}</span><strong>{esc(b)}</strong>'
