@@ -9,6 +9,7 @@ from jobs import S, J
 from printables import CH, PL
 import printables_more, receipts_more
 from receipts import R
+from track import T
 CH.update(printables_more.CH); PL.update(printables_more.PL); R.update(receipts_more.R)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://pockeyapp.com/'
@@ -95,6 +96,8 @@ def languages(files, current):
 
 def render(name, values, out, change=lambda t: t):
     t = change((ROOT / 'tools' / name).read_text())
+    # The preview picture for shared links, made by tools/og.js.
+    values = dict(values, og={'pt': 'pt-BR'}.get(values['lang'][:2], values['lang'][:2]))
     for k, v in values.items(): t = t.replace('{{' + k + '}}', v)
     assert '{{' not in t, (out, t[t.index('{{'):][:40])
     # One address for the home page, or Google sees two pages with the same content.
@@ -136,7 +139,7 @@ def build_calcs():
         render('calc.template.html', v, c['slug'])
 
 def guide_link(l):
-    return [(x[l]['slug'], x[l]['h1']) for x in (G, G2, M, S, R, CH, PL) if l in x] + ([(J['slug'], J['h1'])] if l == 'de' else [])
+    return [(x[l]['slug'], x[l]['h1']) for x in (T, G, G2, M, S, R, CH, PL) if l in x] + ([(J['slug'], J['h1'])] if l == 'de' else [])
 
 def build_guides(G, more):
     esc = html.escape
@@ -148,7 +151,7 @@ def build_guides(G, more):
         for name, cur, rows, note in g['tables']:
             items = ''.join(f'<li><span>{esc(a)}</span><strong>{esc(b)}</strong><a href="{c["slug"]}?rate={r}&amp;cur={cur}" rel="nofollow" aria-label="{esc(g["try_"])}: {esc(a)}, {esc(b)}">{esc(g["try_"])}</a></li>' for a, b, r in rows)
             tables += f'<section class="card"><h2>{esc(name)}</h2><ul class="rates">{items}</ul><p class="note">{note}</p></section>'
-        links = [(more[l]['slug'], more[l]['h1']), (c['slug'], c['h1']), (M[l]['slug'], M[l]['h1']), (CH[l]['slug'], CH[l]['h1']), (PL[l]['slug'], PL[l]['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        links = [(T[l]['slug'], T[l]['h1']), (more[l]['slug'], more[l]['h1']), (c['slug'], c['h1']), (M[l]['slug'], M[l]['h1']), (CH[l]['slug'], CH[l]['h1']), (PL[l]['slug'], PL[l]['h1']), (p['slug'], p['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
         v = {k: esc(x) for k, x in g.items() if isinstance(x, str)}
         v.update(lang=l, base=BASE, alternates='', jsonld=json.dumps(ld, ensure_ascii=False), tables=tables, calcSlug=c['slug'], calcName=esc(g.get('calcName', c['h1'])),
                  facts=''.join(f'<dt>{esc(a)}</dt><dd>{esc(b)}</dd>' for a, b in g['facts']), steps=''.join(f'<li>{esc(x)}</li>' for x in g['steps']),
@@ -381,6 +384,39 @@ def build_receipt():
         return 'const T = ' + texts + (ROOT / 'tools' / 'receipt.js').read_text()
     printable(R, form, sheet, script, 'receipt.css')
 
+def build_track():
+    esc = html.escape
+    css = """  .ways { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:16px; } .ways .card { display:flex; flex-direction:column; } .ways p { margin-bottom:18px; } .ways .cta { margin-top:auto; text-align:center; }
+  .cmp tr:first-child td { border:0; } .cmp th,.cmp td { text-align:left; vertical-align:top; padding:11px 10px 11px 0; } .cmp th { font-weight:600; } .cmp td:last-child { font-weight:600; }
+  .notes { padding-left:22px; } .notes li { margin-bottom:10px; } .shot { display:grid; grid-template-columns:minmax(0,1fr) 230px; gap:28px; margin-top:16px; padding-bottom:0; overflow:hidden; } .shot h2:not(:first-child) { margin-top:26px; }
+  .shot div:last-child { height:380px; } .shot img { display:block; width:230px; height:auto; border-radius:32px 32px 0 0; border:7px solid #1c0f14; border-bottom:0; } .shot > div:first-child { padding-bottom:24px; }
+  @media (max-width:760px) { .ways { grid-template-columns:minmax(0,1fr); } .cmp table,.cmp tbody,.cmp tr,.cmp th,.cmp td { display:block; } .cmp tr:first-child { display:none; } .cmp tr { padding:14px 0; border-top:1px solid var(--line); } .cmp tr:nth-child(2) { border:0; } .cmp th,.cmp td { border:0; padding:2px 0; font-size:16px; } .cmp td { display:grid; grid-template-columns:6.5em minmax(0,1fr); gap:10px; } .cmp td::before { content:attr(data-l); font-weight:400; } .shot { grid-template-columns:minmax(0,1fr); } .shot div:last-child { justify-self:center; height:320px; } }
+</style>"""
+    for l, t in T.items():
+        p, c = P[l], C[l]
+        other = next(x for x in T if x != l)
+        ld = {'@context':'https://schema.org','@type':'Article','headline':t['h1'],'description':t['desc'],'inLanguage':l,'url':BASE+t['slug'],'dateModified':'2026-12-30','image':f'{BASE}img/{l}-og.jpg','author':{'@type':'Organization','name':'Pockey','url':BASE}}
+        to = dict(sheet=S[l]['slug'], timer=p['slug'], app='https://apps.apple.com/app/id1586378254')
+        ways = ''.join(f'<section class="card"><h2>{esc(a)}</h2><p>{esc(b)}</p><a class="cta{"" if k == "app" else " light"}" href="{to[k]}">{esc(cta)}</a></section>' for a, b, cta, k in t['ways'])
+        head = '<tr>' + '<td></td>' + ''.join(f'<th scope="col">{esc(x)}</th>' for x in t['heads'][1:]) + '</tr>'
+        rows = ''.join(f'<tr><th scope="row">{esc(a)}</th>' + ''.join(f'<td data-l="{esc(h)}">{esc(x)}</td>' for h, x in zip(t['heads'][1:], cells)) + '</tr>' for a, *cells in t['rows'])
+        links = [(c['slug'], c['h1']), (G[l]['slug'], G[l]['h1']), (G2[l]['slug'], G2[l]['h1']), (R[l]['slug'], R[l]['h1']), (p['home'], p['about']), ('privacy.html', p['privacy'])]
+        body = f'''<main>
+  <h1>{esc(t['h1'])}</h1>
+  <p class="lead">{esc(t['lead'])}</p>
+  <div class="ways">{ways}</div>
+  <section class="card cmp"><h2>{esc(t['tableTitle'])}</h2><table>{head}{rows}</table></section>
+  <section class="card shot"><div><h2>{esc(t['noteHeads'])}</h2><ul class="notes">{''.join(f'<li>{esc(x)}</li>' for x in t['notes'])}</ul>
+    <h2>{esc(t['exTitle'])}</h2><p>{esc(t['ex'])}</p><p><a href="{c['slug']}">{esc(t['exLink'])}</a></p></div>
+    <div><img src="img/{l}-main.jpg" width="600" height="1304" loading="lazy" alt="{esc(t['phoneAlt'])}"></div></section>
+  <footer>{' · '.join(f'<a href="{a}">{esc(b)}</a>' for a, b in links)}<br><a href="{T[other]['slug']}" hreflang="{other}" lang="{other}">{esc(t['other'])}</a></footer>
+</main>
+</body>
+</html>
+'''
+        v = dict(title=esc(t['title']), desc=esc(t['desc']), slug=t['slug'], lang=l, base=BASE, jsonld=json.dumps(ld, ensure_ascii=False), alternates=alternates({x: y['slug'] for x, y in T.items()}))
+        render('guide.template.html', v, t['slug'], frame(body, css))
+
 def build_homes():
     files = {l: p['home'] for l, p in P.items()}
     block = lambda rows: '\n'.join(f'<div><h3>{html.escape(a)}</h3><p>{html.escape(b)}</p></div>' for a, b in rows)
@@ -395,12 +431,14 @@ def build_homes():
         render('home.template.html', v, p['home'])
 
 def build_sitemap():
-    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, G2, M, S, R, CH, PL) for x in d.values()] + [J['slug']]
+    pages = [p['home'] for p in P.values()] + [p['slug'] for p in P.values()] + [c['slug'] for c in C.values()] + [x['slug'] for d in (G, G2, M, S, R, CH, PL, T) for x in d.values()] + [J['slug']]
     path = ROOT / 'sitemap.xml'
     before = dict(re.findall(r'<loc>(.*?)</loc><lastmod>(.*?)</lastmod>', path.read_text()))
     def modified(f, url):
-        """Keep the date unless the page differs from the last commit."""
-        same = subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', f], cwd=ROOT).returncode == 0
+        """Keep the date unless the page differs from the last commit in more than its preview picture and footer links."""
+        text = lambda t: re.sub(r'<meta [^>]*(?:og:image|twitter:)[^>]*>\n?|<footer>.*?</footer>', '', t, flags=re.S)
+        old = subprocess.run(['git', 'show', 'HEAD:' + f], cwd=ROOT, capture_output=True, text=True).stdout
+        same = text(old) == text((ROOT / f).read_text())
         if same and url in before: return before[url]
         if same: return subprocess.run(['git', 'log', '-1', '--format=%as', '--', f], cwd=ROOT, capture_output=True, text=True).stdout.strip()
         return datetime.date.today().isoformat()
@@ -409,5 +447,5 @@ def build_sitemap():
     path.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n')
 
 if __name__ == '__main__':
-    build_timers(); build_calcs(); build_guides(G, G2); build_guides(G2, G); build_pocketmoney(); build_sheets(); build_jobs(); build_challenge(); build_plan(); build_receipt(); build_homes(); build_sitemap()
+    build_timers(); build_calcs(); build_guides(G, G2); build_guides(G2, G); build_pocketmoney(); build_sheets(); build_jobs(); build_challenge(); build_plan(); build_receipt(); build_track(); build_homes(); build_sitemap()
     print('ok')
