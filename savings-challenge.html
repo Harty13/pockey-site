@@ -24,7 +24,7 @@
 <link rel="alternate" hreflang="x-default" href="https://pockeyapp.com/savings-challenge.html">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Printable savings challenge", "description": "Enter your savings goal and the sheet splits it over 12, 26 or 52 weeks. Print it and color in one box a week. Free for kids, teens and adults, no sign-up.", "inLanguage": "en", "url": "https://pockeyapp.com/savings-challenge.html", "dateModified": "2026-12-23"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Printable savings challenge", "description": "Enter your savings goal and the sheet splits it over 12, 26 or 52 weeks. Print it and color in one box a week. Free for kids, teens and adults, no sign-up.", "inLanguage": "en", "url": "https://pockeyapp.com/savings-challenge.html", "dateModified": "2027-01-01"}</script>
 <style>
   :root { --a:#b3426c; --b:#d9784d; --card:rgba(0,0,0,.28); --line:rgba(255,255,255,.28); }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -95,6 +95,7 @@
   .plan { font-size:1.35cqi; padding:2.6em 3em 2em; } .plan header { grid-template-columns:1fr 18em; margin-bottom:1.4em; } .plan dl div { grid-template-columns:6.5em 1fr; } .plan table { flex:1; } .plan th:nth-child(n),.plan td { width:auto; } .plan th:nth-child(1) { width:30%; } .plan th:nth-child(2) { width:16%; } .plan th:nth-child(n+3) { text-align:center; } .plan td { font-size:1.15em; overflow:hidden; } .plan td:nth-child(n+3) { text-align:center; } .plan .box { width:1.6em; height:1.6em; }
   .plan .ex td { background:#faf4f6; } .plan .ex td:first-child { font-weight:600; } .plan footer { margin-top:1.3em; } .plan footer svg { width:5em; height:5em; }
   @media (min-width:761px) { .make:has(.plan) { grid-template-columns:minmax(0,370px) minmax(0,1fr); } }
+  #popular { margin-top:20px; } .paper { scroll-margin-top:16px; } .picks { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)); gap:10px; margin-top:16px; } .picks button { text-align:left; padding:12px 14px; } .picks span { display:block; font-size:15px; font-weight:500; }
 </style>
 
 </head>
@@ -117,6 +118,7 @@
         <dl><div><dt>Goal</dt><dd id="sTotal"></dd></div><div><dt>Name</dt><dd></dd></div><div><dt>Start</dt><dd></dd></div></dl></header>
       <ol class="boxes" id="boxes"></ol><footer><div><strong>Want to get there faster?</strong><br>The free iPhone app Pockey counts what you earn with small jobs and shows your savings goal fill up. No iPhone? pockeyapp.com</div><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" class="segno"><path class="qrline" stroke="#1b1b1f" d="M0 0.5h7m3 0h1m2 0h4m1 0h7m-25 1h1m5 0h1m1 0h3m1 0h1m1 0h2m2 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m2 0h1m4 0h3m1 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h2m2 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m2 0h1m1 0h1m3 0h1m2 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-16 1h7m-16 1h1m1 0h1m1 0h1m1 0h1m5 0h2m6 0h1m2 0h1m-23 1h5m3 0h4m3 0h3m5 0h1m-23 1h2m1 0h4m1 0h2m1 0h1m3 0h1m2 0h1m1 0h3m-24 1h1m1 0h3m3 0h1m1 0h5m2 0h2m3 0h1m-23 1h1m1 0h2m1 0h1m1 0h1m3 0h2m2 0h4m1 0h1m1 0h2m-24 1h2m1 0h2m3 0h4m3 0h3m2 0h1m2 0h1m-25 1h1m1 0h1m1 0h1m1 0h2m1 0h4m5 0h2m2 0h3m-24 1h3m1 0h1m2 0h1m3 0h4m2 0h1m1 0h1m2 0h1m-24 1h1m2 0h1m1 0h2m2 0h1m1 0h1m1 0h9m-14 1h1m1 0h2m4 0h1m3 0h2m1 0h2m-25 1h7m2 0h1m3 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-25 1h1m5 0h1m3 0h2m1 0h2m1 0h1m3 0h2m1 0h2m-25 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h6m1 0h2m-25 1h1m1 0h3m1 0h1m2 0h1m1 0h3m5 0h4m-23 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h3m3 0h1m3 0h1m-25 1h1m5 0h1m2 0h2m1 0h2m1 0h4m1 0h2m1 0h1m-24 1h7m1 0h1m2 0h2m1 0h4m1 0h1m3 0h2"/></svg></footer></article></div>
   </div>
+  <section class="card" id="popular"><h2>Popular savings challenges</h2><p class="note">Tap one and the sheet fills itself in.</p><div class="picks"><button type="button" aria-pressed="false" data-pick="1378,52,rising">1378 in 52 weeks<span>The classic: 1 more every week</span></button><button type="button" aria-pressed="false" data-pick="100,12,equal">100 in 12 weeks<span>8 to 9 a week</span></button><button type="button" aria-pressed="false" data-pick="300,12,equal">300 in 12 weeks<span>25 a week</span></button><button type="button" aria-pressed="false" data-pick="500,26,equal">500 in 26 weeks<span>19 to 20 a week</span></button><button type="button" aria-pressed="false" data-pick="1000,52,equal">1000 in 52 weeks<span>19 to 20 a week</span></button><button type="button" aria-pressed="false" data-pick="5000,52,equal">5000 in 52 weeks<span>96 to 97 a week</span></button></div></section>
   <div class="two">
     <section class="card"><h2>How it works</h2><ol><li>Hang the sheet where you see it every day.</li><li>Each week, put aside the amount in one box and color it in.</li><li>The order is up to you. Pick a big amount in a good week and a small one in a tight week.</li><li>The classic 52-week challenge: enter 1378 and choose “Start small, then grow”. You begin with 1 and end with 52.</li><li>Missed a week? Just carry on, the box will wait.</li></ol></section>
     <section class="card"><h2>What is realistic?</h2><p>Take no more than half of what you get or earn in a week. Otherwise saving soon stops being fun. If the amount is too high, choose more weeks.</p></section>
@@ -160,7 +162,14 @@ function show() {
     small.textContent = i + 1; li.append(small, money(x, digits(x))); return li;
   }));
 }
-document.querySelector('.form').addEventListener('input', show); show();
+const picks = [...document.querySelectorAll('[data-pick]')], fields = ['amount', 'weeks', 'mode'];
+const mark = () => picks.forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === fields.map(f => $(f).value).join()));
+picks.forEach(b => b.addEventListener('click', () => {
+  b.dataset.pick.split(',').forEach((v, i) => { $(fields[i]).value = v; });
+  show(); mark();
+  document.querySelector('.paper').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}));
+document.querySelector('.form').addEventListener('input', () => { show(); mark(); }); show(); mark();
 
 document.getElementById('print').addEventListener('click', () => print());
 </script>

@@ -279,7 +279,7 @@ def printable(texts, form, sheet, script, extra='printables.css'):
       <p class="note">{esc(t['private'])}</p>
     </section>
     <div class="paper">{sheet(l, t).replace('</article>', f'<footer><div><strong>{esc(t["footTitle"])}</strong><br>{esc(t["foot"])}</div>{(ROOT / "tools" / f"qr-{l}.svg").read_text().replace("<svg", '<svg aria-hidden="true"', 1)}</footer></article>')}</div>
-  </div>{chores_by_age(t)}
+  </div>{chores_by_age(t)}{popular_challenges(t)}
   <div class="two">
     <section class="card"><h2>{esc(t['howTitle'])}</h2><ol>{''.join(f'<li>{esc(x)}</li>' for x in t['how'])}</ol></section>
     <section class="card"><h2>{esc(t['tipTitle'])}</h2><p>{t['tip']}</p></section>
@@ -300,7 +300,7 @@ document.getElementById('print').addEventListener('click', () => print());
 '''
         v = dict(title=esc(t['title']), desc=esc(t['desc']), slug=t['slug'], lang=l, base=BASE, jsonld=json.dumps(ld, ensure_ascii=False), ratio=t['ratio'], size=t['size'], width=width, height=height,
                  alternates=alternates(files))
-        render('guide.template.html', v, t['slug'], frame(body, css.replace('</style>', AGES_CSS) if t.get('ages') else css))
+        render('guide.template.html', v, t['slug'], frame(body, css.replace('</style>', AGES_CSS if t.get('ages') else PICKS_CSS) if t.get('ages') or t.get('popular') else css))
 
 def build_challenge():
     esc = html.escape
@@ -330,6 +330,22 @@ def chores_by_age(t):
     groups = ''.join(f'<h3>{html.escape(g)}</h3><div class="chips">' + ''.join(f'<button type="button" aria-pressed="false">{html.escape(x)}</button>' for x in items) + '</div>' for g, items in a['groups'])
     return f'''
   <section class="card ages-card" id="ages"><h2>{html.escape(a['title'])}</h2><p class="note">{html.escape(a['hint'])}</p>{groups}<p id="full" role="status" data-text="{html.escape(a['full'])}"></p><p class="note">{a['note']}</p></section>'''
+
+PICKS_CSS = '''  #popular { margin-top:20px; } .paper { scroll-margin-top:16px; } .picks { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)); gap:10px; margin-top:16px; } .picks button { text-align:left; padding:12px 14px; } .picks span { display:block; font-size:15px; font-weight:500; }
+</style>'''
+POPULAR = [(1378, 52, 'rising'), (100, 12, 'equal'), (300, 12, 'equal'), (500, 26, 'equal'), (1000, 52, 'equal'), (5000, 52, 'equal')]
+
+def popular_challenges(t):
+    """Well-known challenges that fill in the form. Amounts without a currency, because the form has its own."""
+    a = t.get('popular')
+    if not a: return ''
+    def button(total, weeks, mode):
+        # Evenly split challenges get whole amounts, as in challenge.js. The classic one is explained in words.
+        low, rest = divmod(total, weeks)
+        per = a['classic'] if mode == 'rising' else a['range'].format(a=low, b=low + 1) if rest else a['same'].format(a=low)
+        return f'<button type="button" aria-pressed="false" data-pick="{total},{weeks},{mode}">{html.escape(a["name"].format(t=total, w=weeks))}<span>{html.escape(per)}</span></button>'
+    return f'''
+  <section class="card" id="popular"><h2>{html.escape(a['title'])}</h2><p class="note">{html.escape(a['hint'])}</p><div class="picks">{''.join(button(*x) for x in POPULAR)}</div></section>'''
 
 def build_plan():
     esc = html.escape

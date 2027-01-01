@@ -29,4 +29,11 @@ function show() {
     small.textContent = i + 1; li.append(small, money(x, digits(x))); return li;
   }));
 }
-document.querySelector('.form').addEventListener('input', show); show();
+const picks = [...document.querySelectorAll('[data-pick]')], fields = ['amount', 'weeks', 'mode'];
+const mark = () => picks.forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === fields.map(f => $(f).value).join()));
+picks.forEach(b => b.addEventListener('click', () => {
+  b.dataset.pick.split(',').forEach((v, i) => { $(fields[i]).value = v; });
+  show(); mark();
+  document.querySelector('.paper').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}));
+document.querySelector('.form').addEventListener('input', () => { show(); mark(); }); show(); mark();

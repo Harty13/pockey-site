@@ -2,6 +2,7 @@
 BUDGET = 'https://www.budgetberatung.ch/sackgeld'
 CH = {
 'de': dict(slug='sparchallenge.html', pdf='sparchallenge.pdf', size='210mm 297mm', ratio='210/297', cur='€', locale='de-DE',
+  modified='2027-01-01', popular=dict(title='Beliebte Sparchallenges', hint='Tipp eine an, und die Vorlage füllt sich aus.', name='{t} in {w} Wochen', same='{a} pro Woche', range='{a} bis {b} pro Woche', classic='Der Klassiker: jede Woche 1 mehr'),
   title='Sparchallenge 2027 zum Ausdrucken: Vorlage für 12, 26 oder 52 Wochen, gratis',
   desc='Gib dein Sparziel ein, und die Vorlage teilt es auf 12, 26 oder 52 Wochen auf. Ausdrucken, jede Woche ein Feld ausmalen. Gratis, für Kinder, Jugendliche und Erwachsene, ohne Anmeldung.',
   h1='Sparchallenge zum Ausdrucken', lead='Gib ein, worauf du sparst. Die Vorlage teilt den Betrag auf die Wochen auf, und du malst jede Woche ein Feld aus.',
@@ -13,6 +14,7 @@ CH = {
   tipTitle='Was ist realistisch?', tip='Nimm höchstens die Hälfte von dem, was du in der Woche bekommst oder verdienst. Sonst macht das Sparen bald keine Freude mehr. Ist der Betrag zu hoch, wähle mehr Wochen.',
   link=('taschengeld-tabelle.html', 'Wie viel Taschengeld in welchem Alter?')),
 'en': dict(slug='savings-challenge.html', pdf='savings-challenge.pdf', size='8.5in 11in', ratio='216/279', cur='$', locale='en-US',
+  modified='2027-01-01', popular=dict(title='Popular savings challenges', hint='Tap one and the sheet fills itself in.', name='{t} in {w} weeks', same='{a} a week', range='{a} to {b} a week', classic='The classic: 1 more every week'),
   title='Printable savings challenge 2027: 12, 26 or 52 weeks, free',
   desc='Enter your savings goal and the sheet splits it over 12, 26 or 52 weeks. Print it and color in one box a week. Free for kids, teens and adults, no sign-up.',
   h1='Printable savings challenge', lead='Enter what you are saving for. The sheet splits the amount over the weeks, and you color in one box a week.',
