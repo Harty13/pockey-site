@@ -29,7 +29,7 @@ S = {
   links=[], other='Stundenzettel auf Deutsch'),
 }
 
-J = dict(slug='sackgeldjobs.html', title='Taschengeldbörse und Sackgeldjobs 2026: Regeln, Lohn und Adressen',
+J = dict(slug='sackgeldjobs.html', title='Taschengeldbörse und Sackgeldjobs: Regeln, Lohn und Adressen',
   desc='Ab welchem Alter dürfen Jugendliche jobben, wie lange und für wie viel Geld? Die Regeln für die Schweiz und Deutschland und Adressen von Sackgeldjob- und Taschengeldbörsen.',
   h1='Sackgeldjobs und Taschengeldbörsen', lead='Jugendliche helfen in der Nachbarschaft: Rasen mähen, einkaufen, Kinder hüten, das Handy erklären. Bei Jobbörsen sind dafür 10 bis 13 Franken oder 5 bis 8 Euro pro Stunde üblich.',
   updated='Stand: Dezember 2026',
